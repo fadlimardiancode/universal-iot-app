@@ -27,21 +27,25 @@ export const RoomDetailTemplate: React.FC<RoomDetailTemplateProps> = ({
     <View style={styles.container}>
       <ScrollView
         style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
         refreshControl={
           onRefresh ? (
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           ) : undefined
         }
       >
-        <RoomHeader
-          roomName={room.name}
-          deviceCount={devices.length}
-          onDelete={onDeleteRoomPress}
-        />
+        <View style={styles.headerWrapper}>
+          <RoomHeader
+            roomName={room.name}
+            deviceCount={devices.length}
+            activeCount={devices.filter((d) => d.isOn).length}
+            onDelete={onDeleteRoomPress}
+          />
+        </View>
 
         {/* Error Banner */}
         {errorMessage && (
-          <View style={{ marginHorizontal: 16, marginBottom: 14 }}>
+          <View style={{ marginBottom: 14 }}>
             <Card
               style={{
                 backgroundColor: theme.dark ? '#3B181E' : '#FDE8E8',

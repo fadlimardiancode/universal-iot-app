@@ -6,11 +6,17 @@ export const styles = StyleSheet.create({
   },
   scroll: {
     flex: 1,
-    paddingBottom: 40,
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 96,
+  },
+  headerWrapper: {
+    marginBottom: 8,
   },
   deviceListWrapper: {
-    marginTop: 8,
-    paddingHorizontal: 16,
+    marginTop: 4,
   },
   fab: {
     position: 'absolute',
