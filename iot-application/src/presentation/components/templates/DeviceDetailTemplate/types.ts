@@ -8,5 +8,6 @@ export interface DeviceDetailTemplateProps {
   onTogglePower: (on: boolean) => void;
   onBrightnessChange?: (brightness: number) => void;
   onTargetTempChange?: (targetTemp: number) => void;
+  onEditDevice?: (updatedName: string, newRoomId?: string) => void;
   onDeleteDevice?: () => void;
 }

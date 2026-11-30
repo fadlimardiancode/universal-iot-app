@@ -32,6 +32,7 @@ describe('Device Use Cases', () => {
       brightness,
     })),
     addDevice: jest.fn(async (dev: Device) => dev),
+    updateDevice: jest.fn(async (dev: Device) => dev),
     removeDevice: jest.fn(async () => true),
     publishCommand: jest.fn(),
     subscribeUpdates: jest.fn(() => () => {}),

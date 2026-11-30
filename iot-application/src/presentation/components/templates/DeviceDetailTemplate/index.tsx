@@ -18,6 +18,7 @@ export const DeviceDetailTemplate: React.FC<DeviceDetailTemplateProps> = ({
   onTogglePower,
   onBrightnessChange,
   onTargetTempChange,
+  onEditDevice,
   onDeleteDevice,
 }) => {
   const isSensor = device.type === 'sensor';
@@ -230,15 +231,26 @@ export const DeviceDetailTemplate: React.FC<DeviceDetailTemplateProps> = ({
         </Card>
       )}
 
-      {onDeleteDevice && (
-        <View style={styles.deleteWrapper}>
-          <AppButton
-            label="Remove Device"
-            variant="danger"
-            onPress={onDeleteDevice}
-          />
-        </View>
-      )}
+      <View style={{ flexDirection: 'row', gap: 12, marginHorizontal: 16, marginTop: 16, marginBottom: 32 }}>
+        {onEditDevice && (
+          <View style={{ flex: 1 }}>
+            <AppButton
+              label="Edit Device"
+              variant="outlined"
+              onPress={() => onEditDevice(device.name, device.roomId)}
+            />
+          </View>
+        )}
+        {onDeleteDevice && (
+          <View style={{ flex: 1 }}>
+            <AppButton
+              label="Remove Device"
+              variant="danger"
+              onPress={onDeleteDevice}
+            />
+          </View>
+        )}
+      </View>
     </ScrollView>
   );
 };

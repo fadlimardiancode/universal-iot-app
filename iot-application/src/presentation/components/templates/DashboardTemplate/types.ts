@@ -20,6 +20,7 @@ export interface DashboardTemplateProps {
   nextAutomation?: NextAutomationInfo | null;
   errorMessage?: string | null;
   onDismissError?: () => void;
+  onAddDevicePress?: () => void;
   onDevicePress: (deviceId: string) => void;
   onDeviceToggle: (deviceId: string, currentState: boolean) => void;
   onAdjustTemp?: (deviceId: string, delta: number) => void;

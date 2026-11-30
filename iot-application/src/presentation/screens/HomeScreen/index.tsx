@@ -6,9 +6,12 @@ import { useAppDispatch, useAppSelector } from '../../store';
 import {
   toggleDeviceAction,
   adjustTemperatureAction,
+  addDeviceAction,
   clearDeviceError,
 } from '../../store/deviceSlice';
 import { DashboardTemplate } from '../../components/templates';
+import { AddDeviceForm } from '../../components/organisms';
+import { DeviceType, DeviceProtocol, DeviceConnectionConfig } from '../../../domain/entities/Device';
 import { RootStackParamList } from '../../navigation/types';
 import { automationScheduler } from '../../../core/services/AutomationScheduler';
 
@@ -23,6 +26,7 @@ export const HomeScreen: React.FC = () => {
   const deviceError = useAppSelector((state) => state.devices.error);
 
   const [refreshing, setRefreshing] = useState(false);
+  const [addDeviceVisible, setAddDeviceVisible] = useState(false);
 
   const totalDevices = devices.length;
   const onlineDevices = devices.filter((d) => d.status === 'online').length;
@@ -109,25 +113,62 @@ export const HomeScreen: React.FC = () => {
     }, 600);
   }, []);
 
+  const handleAddDevice = useCallback(
+    (newDevice: {
+      name: string;
+      type: DeviceType;
+      roomId: string;
+      protocol: DeviceProtocol;
+      connectionConfig?: DeviceConnectionConfig;
+    }) => {
+      dispatch(
+        addDeviceAction({
+          id: `dev_${Date.now()}`,
+          name: newDevice.name,
+          type: newDevice.type,
+          roomId: newDevice.roomId,
+          status: 'online',
+          isOn: newDevice.type === 'sensor' ? true : false,
+          protocol: newDevice.protocol,
+          connectionConfig: newDevice.connectionConfig,
+          ...(newDevice.type === 'light' ? { brightness: 100 } : {}),
+          ...(newDevice.type === 'sensor' || newDevice.type === 'thermostat'
+            ? { temperature: 24, humidity: 55 }
+            : {}),
+        }),
+      );
+    },
+    [dispatch],
+  );
+
   return (
-    <DashboardTemplate
-      mqttConnected={isMqttConnected}
-      totalDevices={totalDevices}
-      onlineDevices={onlineDevices}
-      activeRooms={activeRooms}
-      averageTemperature={averageTemperature}
-      rooms={rooms}
-      devices={devices}
-      favoriteDevices={devices.slice(0, 5)}
-      nextAutomation={nextAutomationInfo}
-      errorMessage={deviceError}
-      onDismissError={() => dispatch(clearDeviceError())}
-      onDevicePress={handleDevicePress}
-      onDeviceToggle={handleDeviceToggle}
-      onAdjustTemp={handleAdjustTemp}
-      onRoomPress={handleRoomPress}
-      onRefresh={handleRefresh}
-      refreshing={refreshing}
-    />
+    <>
+      <DashboardTemplate
+        mqttConnected={isMqttConnected}
+        totalDevices={totalDevices}
+        onlineDevices={onlineDevices}
+        activeRooms={activeRooms}
+        averageTemperature={averageTemperature}
+        rooms={rooms}
+        devices={devices}
+        favoriteDevices={devices.slice(0, 5)}
+        nextAutomation={nextAutomationInfo}
+        errorMessage={deviceError}
+        onDismissError={() => dispatch(clearDeviceError())}
+        onAddDevicePress={() => setAddDeviceVisible(true)}
+        onDevicePress={handleDevicePress}
+        onDeviceToggle={handleDeviceToggle}
+        onAdjustTemp={handleAdjustTemp}
+        onRoomPress={handleRoomPress}
+        onRefresh={handleRefresh}
+        refreshing={refreshing}
+      />
+      <AddDeviceForm
+        visible={addDeviceVisible}
+        onDismiss={() => setAddDeviceVisible(false)}
+        onSubmit={handleAddDevice}
+        rooms={rooms}
+      />
+    </>
   );
 };

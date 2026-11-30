@@ -1,22 +1,28 @@
-import React, { useCallback } from 'react';
-import { Alert } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { Alert, View } from 'react-native';
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
+import { Portal, Modal, useTheme } from 'react-native-paper';
 import { useAppDispatch, useAppSelector } from '../../store';
 import {
   toggleDeviceAction,
   adjustTemperatureAction,
   adjustBrightnessAction,
+  updateDeviceAction,
   removeDeviceAction,
   clearDeviceError,
 } from '../../store/deviceSlice';
 import { DeviceDetailTemplate } from '../../components/templates';
+import { FormField } from '../../components/molecules/FormField';
+import { AppButton } from '../../components/atoms/AppButton';
+import { AppText } from '../../components/atoms/AppText';
 import { RootStackParamList } from '../../navigation/types';
 
 export const DeviceDetailScreen: React.FC = () => {
   const route = useRoute<RouteProp<RootStackParamList, 'DeviceDetail'>>();
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
+  const theme = useTheme();
 
   const { deviceId } = route.params;
   const device = useAppSelector((state) =>
@@ -25,6 +31,30 @@ export const DeviceDetailScreen: React.FC = () => {
   const deviceError = useAppSelector((state) => state.devices.error);
   const rooms = useAppSelector((state) => state.rooms.rooms);
   const room = rooms.find((r) => r.id === device?.roomId);
+
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editName, setEditName] = useState('');
+
+  const handleOpenEdit = useCallback(() => {
+    if (!device) return;
+    setEditName(device.name);
+    setEditModalVisible(true);
+  }, [device]);
+
+  const handleSaveEdit = useCallback(async () => {
+    if (!device || !editName.trim()) return;
+    try {
+      await dispatch(
+        updateDeviceAction({
+          ...device,
+          name: editName.trim(),
+        })
+      ).unwrap();
+      setEditModalVisible(false);
+    } catch (err: any) {
+      Alert.alert('Failed to Update Device', err.message || 'Could not save changes.');
+    }
+  }, [dispatch, device, editName]);
 
   const handleTogglePower = useCallback(async () => {
     if (!device) return;
@@ -78,15 +108,57 @@ export const DeviceDetailScreen: React.FC = () => {
   }
 
   return (
-    <DeviceDetailTemplate
-      device={device}
-      roomName={room?.name}
-      errorMessage={deviceError}
-      onDismissError={() => dispatch(clearDeviceError())}
-      onTogglePower={handleTogglePower}
-      onBrightnessChange={handleBrightnessChange}
-      onTargetTempChange={handleTargetTempChange}
-      onDeleteDevice={handleDeleteDevice}
-    />
+    <>
+      <DeviceDetailTemplate
+        device={device}
+        roomName={room?.name}
+        errorMessage={deviceError}
+        onDismissError={() => dispatch(clearDeviceError())}
+        onTogglePower={handleTogglePower}
+        onBrightnessChange={handleBrightnessChange}
+        onTargetTempChange={handleTargetTempChange}
+        onEditDevice={handleOpenEdit}
+        onDeleteDevice={handleDeleteDevice}
+      />
+
+      <Portal>
+        <Modal
+          visible={editModalVisible}
+          onDismiss={() => setEditModalVisible(false)}
+          contentContainerStyle={{
+            backgroundColor: theme.colors.surface,
+            marginHorizontal: 20,
+            padding: 24,
+            borderRadius: 16,
+          }}
+        >
+          <AppText variant="h3" style={{ marginBottom: 16 }}>
+            Edit Device Name
+          </AppText>
+          <FormField
+            label="Device Name"
+            placeholder="Enter device name"
+            value={editName}
+            onChangeText={setEditName}
+          />
+          <View style={{ flexDirection: 'row', gap: 12, marginTop: 20 }}>
+            <View style={{ flex: 1 }}>
+              <AppButton
+                label="Cancel"
+                variant="outlined"
+                onPress={() => setEditModalVisible(false)}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppButton
+                label="Save Changes"
+                variant="primary"
+                onPress={handleSaveEdit}
+              />
+            </View>
+          </View>
+        </Modal>
+      </Portal>
+    </>
   );
 };

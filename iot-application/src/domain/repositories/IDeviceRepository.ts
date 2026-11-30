@@ -7,6 +7,7 @@ export interface IDeviceRepository {
   adjustTemperature(id: string, temperature: number): Promise<Device | null>;
   adjustBrightness(id: string, brightness: number): Promise<Device | null>;
   addDevice(device: Device): Promise<Device>;
+  updateDevice(device: Device): Promise<Device>;
   removeDevice(id: string): Promise<boolean>;
   publishCommand(id: string, payload: MqttSetPayload): void;
   subscribeUpdates(

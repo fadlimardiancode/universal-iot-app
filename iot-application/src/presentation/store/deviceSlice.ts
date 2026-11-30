@@ -71,6 +71,17 @@ export const addDeviceAction = createAsyncThunk<Device, Device>(
   }
 );
 
+export const updateDeviceAction = createAsyncThunk<Device, Device>(
+  'devices/updateDevice',
+  async (device, { rejectWithValue }) => {
+    try {
+      return await deviceRepository.updateDevice(device);
+    } catch (err: any) {
+      return rejectWithValue(err.message || 'Failed to update device');
+    }
+  }
+);
+
 export const removeDeviceAction = createAsyncThunk<string, string>(
   'devices/removeDevice',
   async (id, { rejectWithValue }) => {
@@ -199,6 +210,16 @@ export const deviceSlice = createSlice({
       // Add device
       .addCase(addDeviceAction.fulfilled, (state, action) => {
         state.devices.push(action.payload);
+      })
+      // Update device
+      .addCase(updateDeviceAction.fulfilled, (state, action) => {
+        const index = state.devices.findIndex((d) => d.id === action.payload.id);
+        if (index !== -1) {
+          state.devices[index] = action.payload;
+        }
+      })
+      .addCase(updateDeviceAction.rejected, (state, action) => {
+        state.error = action.payload as string;
       })
       // Remove device
       .addCase(removeDeviceAction.fulfilled, (state, action) => {

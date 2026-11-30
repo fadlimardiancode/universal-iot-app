@@ -161,7 +161,7 @@ export class DeviceRepositoryImpl implements IDeviceRepository {
       protocol: device.protocol || 'mqtt',
     };
 
-    const currentList = StorageService.getObject<Device[]>(APP_CONFIG.STORAGE_KEYS.DEVICES) || [];
+    const currentList = this.getStoredDevices();
     const nextList = [...currentList, completeDevice];
     StorageService.setObject(APP_CONFIG.STORAGE_KEYS.DEVICES, nextList);
 
@@ -178,6 +178,13 @@ export class DeviceRepositoryImpl implements IDeviceRepository {
     return completeDevice;
   }
 
+  async updateDevice(device: Device): Promise<Device> {
+    const currentList = this.getStoredDevices();
+    const nextList = currentList.map((d) => (d.id === device.id ? { ...d, ...device } : d));
+    StorageService.setObject(APP_CONFIG.STORAGE_KEYS.DEVICES, nextList);
+    return device;
+  }
+
   async removeDevice(id: string): Promise<boolean> {
     // Unsubscribe if active
     const unsub = this.deviceSubscriptions.get(id);
@@ -186,14 +193,14 @@ export class DeviceRepositoryImpl implements IDeviceRepository {
       this.deviceSubscriptions.delete(id);
     }
 
-    const currentList = StorageService.getObject<Device[]>(APP_CONFIG.STORAGE_KEYS.DEVICES) || [];
+    const currentList = this.getStoredDevices();
     const nextList = currentList.filter((d) => d.id !== id);
     StorageService.setObject(APP_CONFIG.STORAGE_KEYS.DEVICES, nextList);
     return true;
   }
 
   publishCommand(id: string, payload: MqttSetPayload): void {
-    const currentList = StorageService.getObject<Device[]>(APP_CONFIG.STORAGE_KEYS.DEVICES) || [];
+    const currentList = this.getStoredDevices();
     const device = currentList.find((d) => d.id === id);
     const adapter = this.getAdapter(device);
     if (device) {

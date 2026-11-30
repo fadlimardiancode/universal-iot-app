@@ -22,6 +22,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({
   nextAutomation,
   errorMessage,
   onDismissError,
+  onAddDevicePress,
   onDevicePress,
   onDeviceToggle,
   onAdjustTemp,
@@ -49,10 +50,28 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({
             Welcome back, manage your home
           </AppText>
         </View>
-        <AppBadge
-          content={mqttConnected ? 'MQTT Live' : 'Offline'}
-          color={mqttConnected ? '#198754' : '#6C757D'}
-        />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <AppBadge
+            content={mqttConnected ? 'MQTT Live' : 'Offline'}
+            color={mqttConnected ? '#198754' : '#6C757D'}
+          />
+          {onAddDevicePress && (
+            <TouchableOpacity
+              onPress={onAddDevicePress}
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: 16,
+                backgroundColor: theme.colors.primary,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <AppIcon name="plus" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       {/* Prominent Error Banner when an action or transport fails */}
@@ -182,6 +201,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({
           onPressDevice={onDevicePress}
           onToggle={onDeviceToggle}
           onAdjustTemp={onAdjustTemp}
+          onAddDevice={onAddDevicePress}
         />
       </View>
     </ScrollView>

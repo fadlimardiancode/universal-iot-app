@@ -7,7 +7,6 @@ A modern smart home mobile application built with **React Native CLI (TypeScript
 ## 🔗 Deliverables & Quick Links
 
 - 🎥 **Demo Video (3–5 min):** [Watch Demo Video (YouTube / Loom / Google Drive)](https://youtu.be/placeholder-demo-video) *(Replace with your unlisted video URL)*
-  - 📖 *Recording script & checklist:* [DEMO_VIDEO_GUIDE.md](DEMO_VIDEO_GUIDE.md)
 - 📊 **Architecture Slide:** [docs/architecture-slide.png](docs/architecture-slide.png) | [docs/architecture-slide.pdf](docs/architecture-slide.pdf)
 - 📁 **Device Simulator:** [simulator/](simulator/)
 - 📱 **Mobile Application:** [iot-application/](iot-application/)
@@ -210,7 +209,7 @@ docker compose up -d
 # Option B: Built-in Node.js MQTT broker (if Docker is not installed)
 npm run broker
 
-# Step 2: Start Mock HTTP Server (Port 3000)
+# Step 2: Start Mock HTTP Server (Port 3001)
 npm start
 
 # Step 3: In another terminal, control simulated devices via CLI:
