@@ -18,8 +18,6 @@ export interface DashboardTemplateProps {
   devices: Device[];
   favoriteDevices: Device[];
   nextAutomation?: NextAutomationInfo | null;
-  errorMessage?: string | null;
-  onDismissError?: () => void;
   onAddDevicePress?: () => void;
   onDevicePress: (deviceId: string) => void;
   onDeviceToggle: (deviceId: string, currentState: boolean) => void;

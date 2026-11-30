@@ -13,8 +13,6 @@ import { DeviceDetailTemplateProps } from './types';
 export const DeviceDetailTemplate: React.FC<DeviceDetailTemplateProps> = ({
   device,
   roomName,
-  errorMessage,
-  onDismissError,
   onTogglePower,
   onBrightnessChange,
   onTargetTempChange,
@@ -27,52 +25,6 @@ export const DeviceDetailTemplate: React.FC<DeviceDetailTemplateProps> = ({
 
   return (
     <ScrollView style={styles.container}>
-      {/* Action Error Banner */}
-      {errorMessage && (
-        <Card
-          style={[
-            styles.headerCard,
-            {
-              backgroundColor: theme.dark ? '#3B181E' : '#FDE8E8',
-              borderColor: theme.dark ? '#842029' : '#F5C2C7',
-              borderWidth: 1,
-              marginBottom: 12,
-            },
-          ]}
-        >
-          <Card.Content style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <View
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 18,
-                backgroundColor: theme.dark ? '#5A1A22' : '#F8D7DA',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginRight: 12,
-              }}
-            >
-              <AppIcon name="alert-circle-outline" size={20} color={theme.colors.error} />
-            </View>
-            <View style={{ flex: 1, marginRight: 8 }}>
-              <AppText variant="caption" color={theme.colors.error} weight="700">
-                COMMAND FAILED
-              </AppText>
-              <AppText variant="body2" color={theme.dark ? '#F8D7DA' : '#842029'}>
-                {errorMessage}
-              </AppText>
-            </View>
-            {onDismissError && (
-              <TouchableOpacity
-                onPress={onDismissError}
-                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              >
-                <AppIcon name="close" size={18} color={theme.colors.error} />
-              </TouchableOpacity>
-            )}
-          </Card.Content>
-        </Card>
-      )}
       <Card style={styles.headerCard}>
         <Card.Content>
           <View style={styles.statusRow}>

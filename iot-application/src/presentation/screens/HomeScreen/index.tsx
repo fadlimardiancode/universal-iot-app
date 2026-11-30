@@ -24,7 +24,6 @@ export const HomeScreen: React.FC = () => {
   const automations = useAppSelector((state) => state.automations.automations);
   const isMqttConnected = useAppSelector((state) => state.connectivity.mqttConnected);
   const isHttpReachable = useAppSelector((state) => state.connectivity.httpReachable);
-  const deviceError = useAppSelector((state) => state.devices.error);
 
   const [refreshing, setRefreshing] = useState(false);
   const [addDeviceVisible, setAddDeviceVisible] = useState(false);
@@ -157,8 +156,6 @@ export const HomeScreen: React.FC = () => {
         devices={devices}
         favoriteDevices={devices.slice(0, 5)}
         nextAutomation={nextAutomationInfo}
-        errorMessage={deviceError}
-        onDismissError={() => dispatch(clearDeviceError())}
         onAddDevicePress={() => setAddDeviceVisible(true)}
         onDevicePress={handleDevicePress}
         onDeviceToggle={handleDeviceToggle}

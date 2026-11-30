@@ -28,7 +28,6 @@ export const DeviceDetailScreen: React.FC = () => {
   const device = useAppSelector((state) =>
     state.devices.devices.find((d) => d.id === deviceId),
   );
-  const deviceError = useAppSelector((state) => state.devices.error);
   const rooms = useAppSelector((state) => state.rooms.rooms);
   const room = rooms.find((r) => r.id === device?.roomId);
 
@@ -112,8 +111,6 @@ export const DeviceDetailScreen: React.FC = () => {
       <DeviceDetailTemplate
         device={device}
         roomName={room?.name}
-        errorMessage={deviceError}
-        onDismissError={() => dispatch(clearDeviceError())}
         onTogglePower={handleTogglePower}
         onBrightnessChange={handleBrightnessChange}
         onTargetTempChange={handleTargetTempChange}

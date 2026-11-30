@@ -30,7 +30,6 @@ export const RoomDetailScreen: React.FC = () => {
   );
   const isMqttConnected = useAppSelector((state) => state.connectivity.mqttConnected);
   const isHttpReachable = useAppSelector((state) => state.connectivity.httpReachable);
-  const deviceError = useAppSelector((state) => state.devices.error);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -127,8 +126,6 @@ export const RoomDetailScreen: React.FC = () => {
       <RoomDetailTemplate
         room={room}
         devices={devices}
-        errorMessage={deviceError}
-        onDismissError={() => dispatch(clearDeviceError())}
         onDevicePress={handleDevicePress}
         onDeviceToggle={handleDeviceToggle}
         onAdjustTemp={handleAdjustTemp}
