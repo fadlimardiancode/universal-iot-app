@@ -11,6 +11,7 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
   isDarkMode,
   onToggleDarkMode,
   mqttConnected,
+  httpConnected = false,
   brokerUrl,
   httpServerUrl,
   appVersion,
@@ -59,7 +60,10 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
                 {httpServerUrl}
               </AppText>
             </View>
-            <AppBadge content="Ready" color="#198754" />
+            <AppBadge
+              content={httpConnected ? 'Connected' : 'Disconnected'}
+              color={httpConnected ? '#198754' : '#6C757D'}
+            />
           </View>
         </Card.Content>
       </Card>

@@ -13,8 +13,9 @@ import {
 } from './src/presentation/store/deviceSlice';
 import { fetchRooms } from './src/presentation/store/roomSlice';
 import { fetchAutomations } from './src/presentation/store/automationSlice';
-import { setMqttConnected } from './src/presentation/store/connectivitySlice';
+import { setMqttConnected, setHttpReachable } from './src/presentation/store/connectivitySlice';
 import { mqttService } from './src/data/datasources/MqttService';
+import { httpService } from './src/data/datasources/HttpService';
 import { deviceRepository } from './src/data/repositories/DeviceRepositoryImpl';
 import { automationScheduler } from './src/core/services/AutomationScheduler';
 import { lightTheme, darkTheme } from './src/core/theme';
@@ -39,6 +40,11 @@ const MainApp: React.FC = () => {
 
     // Connect MQTT
     mqttService.connect();
+
+    // Check HTTP server reachability
+    httpService.isServerReachable().then((reachable) => {
+      dispatch(setHttpReachable(reachable));
+    });
 
     const unsubConn = mqttService.onConnection((connected) => {
       dispatch(setMqttConnected(connected));
