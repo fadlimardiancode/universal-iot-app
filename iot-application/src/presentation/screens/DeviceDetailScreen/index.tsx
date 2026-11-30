@@ -33,23 +33,31 @@ export const DeviceDetailScreen: React.FC = () => {
 
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [editName, setEditName] = useState('');
+  const [editNameError, setEditNameError] = useState('');
 
   const handleOpenEdit = useCallback(() => {
     if (!device) return;
     setEditName(device.name);
+    setEditNameError('');
     setEditModalVisible(true);
   }, [device]);
 
   const handleSaveEdit = useCallback(async () => {
-    if (!device || !editName.trim()) return;
+    if (!device) return;
+    const trimmed = editName.trim();
+    if (!trimmed) {
+      setEditNameError('Device name cannot be empty');
+      return;
+    }
     try {
       await dispatch(
         updateDeviceAction({
           ...device,
-          name: editName.trim(),
+          name: trimmed,
         })
       ).unwrap();
       setEditModalVisible(false);
+      setEditNameError('');
     } catch (err: any) {
       Alert.alert('Failed to Update Device', err.message || 'Could not save changes.');
     }
@@ -133,17 +141,24 @@ export const DeviceDetailScreen: React.FC = () => {
             Edit Device Name
           </AppText>
           <FormField
-            label="Device Name"
+            label="Device Name *"
             placeholder="Enter device name"
             value={editName}
-            onChangeText={setEditName}
+            onChangeText={(text) => {
+              setEditName(text);
+              if (editNameError) setEditNameError('');
+            }}
+            error={editNameError}
           />
           <View style={{ flexDirection: 'row', gap: 12, marginTop: 20 }}>
             <View style={{ flex: 1 }}>
               <AppButton
                 label="Cancel"
                 variant="outlined"
-                onPress={() => setEditModalVisible(false)}
+                onPress={() => {
+                  setEditModalVisible(false);
+                  setEditNameError('');
+                }}
               />
             </View>
             <View style={{ flex: 1 }}>

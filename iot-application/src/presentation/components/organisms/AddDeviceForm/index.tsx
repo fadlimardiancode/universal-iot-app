@@ -17,6 +17,7 @@ export const AddDeviceForm: React.FC<AddDeviceFormProps> = ({
   initialRoomId,
 }) => {
   const [name, setName] = useState('');
+  const [nameError, setNameError] = useState('');
   const [type, setType] = useState<DeviceType>('light');
   const [protocol, setProtocol] = useState<DeviceProtocol>('mqtt');
   const [selectedRoomId, setSelectedRoomId] = useState(initialRoomId || (rooms[0]?.id ?? ''));
@@ -43,14 +44,24 @@ export const AddDeviceForm: React.FC<AddDeviceFormProps> = ({
     setTopic(slug ? `${APP_CONFIG.MQTT_TOPIC_PREFIX}/${slug}` : '');
   }, [name]);
 
+  const handleDismiss = () => {
+    setName('');
+    setNameError('');
+    onDismiss();
+  };
+
   const handleSubmit = () => {
-    if (!name.trim()) return;
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      setNameError('Device name is required');
+      return;
+    }
 
     const connectionConfig =
       protocol === 'mqtt'
         ? {
             brokerUrl: brokerUrl.trim() || APP_CONFIG.MQTT_BROKER_URL,
-            topic: topic.trim() || `${APP_CONFIG.MQTT_TOPIC_PREFIX}/${name.trim().toLowerCase().replace(/\s+/g, '-')}`,
+            topic: topic.trim() || `${APP_CONFIG.MQTT_TOPIC_PREFIX}/${trimmedName.toLowerCase().replace(/\s+/g, '-')}`,
           }
         : {
             baseUrl: baseUrl.trim() || APP_CONFIG.HTTP_BASE_URL,
@@ -58,7 +69,7 @@ export const AddDeviceForm: React.FC<AddDeviceFormProps> = ({
           };
 
     onSubmit({
-      name: name.trim(),
+      name: trimmedName,
       type,
       roomId: selectedRoomId,
       protocol,
@@ -66,12 +77,13 @@ export const AddDeviceForm: React.FC<AddDeviceFormProps> = ({
     });
 
     setName('');
+    setNameError('');
     onDismiss();
   };
 
   return (
     <Portal>
-      <Modal visible={visible} onDismiss={onDismiss} contentContainerStyle={styles.container}>
+      <Modal visible={visible} onDismiss={handleDismiss} contentContainerStyle={styles.container}>
         <ScrollView showsVerticalScrollIndicator={false}>
           <AppText variant="h2" style={styles.title}>
             Add New Device
@@ -79,10 +91,14 @@ export const AddDeviceForm: React.FC<AddDeviceFormProps> = ({
 
           {/* Device Name */}
           <FormField
-            label="Device Name"
+            label="Device Name *"
             value={name}
-            onChangeText={setName}
+            onChangeText={(text) => {
+              setName(text);
+              if (nameError) setNameError('');
+            }}
             placeholder="e.g. Living Room Lamp"
+            error={nameError}
           />
 
           {/* Device Type Selection */}
@@ -172,7 +188,7 @@ export const AddDeviceForm: React.FC<AddDeviceFormProps> = ({
 
           {/* Action Buttons */}
           <View style={styles.buttonRow}>
-            <AppButton label="Cancel" variant="ghost" onPress={onDismiss} style={styles.button} />
+            <AppButton label="Cancel" variant="ghost" onPress={handleDismiss} style={styles.button} />
             <AppButton label="Add Device" variant="primary" onPress={handleSubmit} style={styles.button} />
           </View>
         </ScrollView>

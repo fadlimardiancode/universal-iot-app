@@ -13,28 +13,44 @@ export const AddRoomForm: React.FC<AddRoomFormProps> = ({
   onSubmit,
 }) => {
   const [name, setName] = useState('');
+  const [nameError, setNameError] = useState('');
+
+  const handleDismiss = () => {
+    setName('');
+    setNameError('');
+    onDismiss();
+  };
 
   const handleSubmit = () => {
-    if (!name.trim()) return;
-    onSubmit({ name: name.trim() });
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      setNameError('Room name is required');
+      return;
+    }
+    onSubmit({ name: trimmedName });
     setName('');
+    setNameError('');
     onDismiss();
   };
 
   return (
     <Portal>
-      <Modal visible={visible} onDismiss={onDismiss} contentContainerStyle={styles.container}>
+      <Modal visible={visible} onDismiss={handleDismiss} contentContainerStyle={styles.container}>
         <AppText variant="h2" style={styles.title}>
           Add New Room
         </AppText>
         <FormField
-          label="Room Name"
+          label="Room Name *"
           value={name}
-          onChangeText={setName}
+          onChangeText={(text) => {
+            setName(text);
+            if (nameError) setNameError('');
+          }}
           placeholder="e.g. Master Bedroom"
+          error={nameError}
         />
         <View style={styles.buttonRow}>
-          <AppButton label="Cancel" variant="ghost" onPress={onDismiss} style={styles.button} />
+          <AppButton label="Cancel" variant="ghost" onPress={handleDismiss} style={styles.button} />
           <AppButton label="Add Room" variant="primary" onPress={handleSubmit} style={styles.button} />
         </View>
       </Modal>
