@@ -1,6 +1,6 @@
 # 📡 Universal IoT Backend & Device Simulator
 
-Folder ini berisi infrastruktur backend mock dan simulator perangkat IoT untuk pengujian aplikasi **Universal IoT Home App**.
+Folder ini berisi infrastruktur simulator perangkat IoT dan mock server untuk pengujian aplikasi **Universal IoT Home App**.
 
 ---
 
@@ -50,14 +50,14 @@ Folder ini berisi infrastruktur backend mock dan simulator perangkat IoT untuk p
 # Menjalankan Mosquitto via Docker
 docker compose up -d
 
-# Atau jalankan dari folder backend
-cd backend && docker compose up -d
+# Atau jalankan dari folder simulator
+cd simulator && docker compose up -d
 ```
 *(Catatan: Jika Docker tidak tersedia di lingkungan Anda, simulator dan aplikasi dapat menggunakan public broker `test.mosquitto.org:1883` / `wss://test.mosquitto.org:8081`).*
 
 ### 2. Jalankan HTTP Mock Server
 ```bash
-cd backend
+cd simulator
 npm install
 npm start
 ```

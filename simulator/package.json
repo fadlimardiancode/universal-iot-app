@@ -1,5 +1,5 @@
 {
-  "name": "universal-iot-backend",
+  "name": "universal-iot-simulator",
   "version": "1.0.0",
   "description": "Universal IoT Home App - Mock Server & Device Simulator",
   "main": "server.js",

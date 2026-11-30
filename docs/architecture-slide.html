@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0">
+  <title>Universal IoT Home App - Architecture & Data Flow</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      width: 1920px;
+      height: 1080px;
+      background: #090D16;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 36px 48px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #1E293B;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+    .header-left h1 {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #38BDF8 0%, #818CF8 50%, #C084FC 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-left p {
+      font-size: 15px;
+      color: #94A3B8;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+    .header-right {
+      display: flex;
+      gap: 12px;
+    }
+    .badge {
+      background: #1E293B;
+      color: #38BDF8;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #334155;
+      letter-spacing: 0.5px;
+    }
+    .badge-purple { color: #C084FC; border-color: #6B21A8; background: #2E1065; }
+    .badge-green { color: #34D399; border-color: #065F46; background: #064E3B; }
+
+    /* Main Grid */
+    .grid-container {
+      display: grid;
+      grid-template-columns: 740px 1fr;
+      gap: 24px;
+      flex: 1;
+    }
+
+    /* Card Panels */
+    .panel {
+      background: #0F172A;
+      border: 1px solid #1E293B;
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+    .panel-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #F1F5F9;
+    }
+    .panel-title span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    /* Left: Clean Architecture Layers */
+    .layer-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .layer-card {
+      border-radius: 12px;
+      padding: 14px 18px;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+    .layer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .layer-name {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .layer-rule {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .layer-details {
+      font-size: 12px;
+      color: #CBD5E1;
+      line-height: 1.45;
+    }
+    .layer-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .chip {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #E2E8F0;
+    }
+
+    /* Layer Colors */
+    .layer-presentation {
+      background: rgba(56, 189, 248, 0.07);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .layer-presentation .layer-name { color: #38BDF8; }
+    .layer-presentation .layer-rule { background: rgba(56, 189, 248, 0.2); color: #7DD3FC; }
+
+    .layer-domain {
+      background: rgba(192, 132, 252, 0.08);
+      border-color: rgba(192, 132, 252, 0.35);
+    }
+    .layer-domain .layer-name { color: #C084FC; }
+    .layer-domain .layer-rule { background: rgba(192, 132, 252, 0.25); color: #E9D5FF; }
+
+    .layer-data {
+      background: rgba(52, 211, 153, 0.07);
+      border-color: rgba(52, 211, 153, 0.3);
+    }
+    .layer-data .layer-name { color: #34D399; }
+    .layer-data .layer-rule { background: rgba(52, 211, 153, 0.2); color: #A7F3D0; }
+
+    .layer-infra {
+      background: rgba(251, 146, 60, 0.07);
+      border-color: rgba(251, 146, 60, 0.3);
+    }
+    .layer-infra .layer-name { color: #FB923C; }
+    .layer-infra .layer-rule { background: rgba(251, 146, 60, 0.2); color: #FED7AA; }
+
+    /* Flow Diagrams on Right */
+    .flows-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .flow-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+      flex: 1;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: #1E293B;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .flow-step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #38BDF8;
+      color: #0F172A;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .flow-step-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #F8FAFC;
+      margin-bottom: 4px;
+    }
+    .flow-step-desc {
+      font-size: 11px;
+      color: #94A3B8;
+      line-height: 1.35;
+    }
+    .flow-step-code {
+      margin-top: auto;
+      padding-top: 6px;
+      font-size: 10px;
+      font-family: monospace;
+      color: #38BDF8;
+      word-break: break-all;
+    }
+
+    /* Flow Step Arrow */
+    .flow-step:not(:last-child)::after {
+      content: "➔";
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748B;
+      font-size: 12px;
+      font-weight: bold;
+      z-index: 2;
+    }
+
+    /* Command vs State Colors */
+    .step-cmd .flow-step-num { background: #38BDF8; color: #090D16; }
+    .step-cmd { border-color: rgba(56, 189, 248, 0.3); background: rgba(56, 189, 248, 0.05); }
+    
+    .step-state .flow-step-num { background: #10B981; color: #090D16; }
+    .step-state { border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.05); }
+    .step-state .flow-step-code { color: #34D399; }
+
+    /* Footer / Guarantees */
+    footer {
+      margin-top: 18px;
+      border-top: 1px solid #1E293B;
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #64748B;
+    }
+    .footer-tags {
+      display: flex;
+      gap: 20px;
+    }
+    .footer-tag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #94A3B8;
+    }
+    .footer-tag b {
+      color: #E2E8F0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <h1>Universal IoT Home App — Architecture & Data Flow</h1>
+      <p>Clean Architecture, Unified Device Model, Multi-Protocol Abstraction & Reactive Synchronization</p>
+    </div>
+    <div class="header-right">
+      <span class="badge badge-purple">React Native CLI (TypeScript)</span>
+      <span class="badge">Clean Architecture</span>
+      <span class="badge badge-green">MQTT & HTTP Adapters</span>
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <div class="grid-container">
+
+    <!-- Left Column: Layer Breakdown & Dependency Inversion -->
+    <div class="panel">
+      <div class="panel-title">
+        <span style="background: rgba(56, 189, 248, 0.2); color: #38BDF8;">🏗️</span>
+        Application Layers & Clean Architecture Dependency Rule
+      </div>
+
+      <div class="layer-stack">
+
+        <!-- Presentation -->
+        <div class="layer-card layer-presentation">
+          <div class="layer-header">
+            <span class="layer-name">1. Presentation Layer (Atomic UI & State)</span>
+            <span class="layer-rule">Depends on Domain</span>
+          </div>
+          <div class="layer-details">
+            Pure presentational hierarchy decoupled from network/protocol details. Redux slices maintain reactive UI state.
+          </div>
+          <div class="layer-chips">
+            <span class="chip">Atoms (Button, Switch, Badge)</span>
+            <span class="chip">Molecules (ToggleRow)</span>
+            <span class="chip">Organisms (DeviceCard)</span>
+            <span class="chip">Templates</span>
+            <span class="chip">Redux Toolkit</span>
+          </div>
+        </div>
+
+        <div style="text-align: center; color: #64748B; font-size: 12px; margin: -4px 0;">▼ invokes Use Cases & uses Common Models</div>
+
+        <!-- Domain -->
+        <div class="layer-card layer-domain">
+          <div class="layer-header">
+            <span class="layer-name">2. Domain Layer (Entities & Abstraction Contracts)</span>
+            <span class="layer-rule" style="background: #9333EA; color: #fff;">CORE (Zero Dependencies)</span>
+          </div>
+          <div class="layer-details">
+            Single source of truth. Common device model treats all devices identically regardless of underlying protocol.
+          </div>
+          <div class="layer-chips">
+            <span class="chip">Device Entity</span>
+            <span class="chip">DeviceType (LIGHT, PLUG, SENSOR)</span>
+            <span class="chip">IDeviceRepository</span>
+            <span class="chip">IProtocolAdapter</span>
+          </div>
+        </div>
+
+        <div style="text-align: center; color: #64748B; font-size: 12px; margin: -4px 0;">▲ implements Interfaces & Adapters</div>
+
+        <!-- Data -->
+        <div class="layer-card layer-data">
+          <div class="layer-header">
+            <span class="layer-name">3. Data Layer (Protocol Adapters & Repository)</span>
+            <span class="layer-rule">Depends on Domain</span>
+          </div>
+          <div class="layer-details">
+            Translates protocol-specific payloads to common model. New protocols (BLE/Matter) plug in without touching UI.
+          </div>
+          <div class="layer-chips">
+            <span class="chip">ProtocolAdapterFactory</span>
+            <span class="chip">MqttProtocolAdapter</span>
+            <span class="chip">HttpProtocolAdapter (5s Polling)</span>
+            <span class="chip">DeviceRepositoryImpl</span>
+          </div>
+        </div>
+
+        <div style="text-align: center; color: #64748B; font-size: 12px; margin: -4px 0;">▼ connects to Transports & Hardware</div>
+
+        <!-- Infrastructure -->
+        <div class="layer-card layer-infra">
+          <div class="layer-header">
+            <span class="layer-name">4. Transport & Storage Infrastructure</span>
+            <span class="layer-rule">External I/O</span>
+          </div>
+          <div class="layer-details">
+            High-speed native storage and standard network protocols for real-time and fallback persistence.
+          </div>
+          <div class="layer-chips">
+            <span class="chip">react-native-mmkv (Sync Storage)</span>
+            <span class="chip">MQTT Broker (ws://localhost:9001)</span>
+            <span class="chip">HTTP REST Mock (Port 3000)</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right Column: The Two Core Data Flows -->
+    <div class="flows-column">
+
+      <!-- Flow 1: Command -->
+      <div class="panel flow-panel">
+        <div class="panel-title" style="margin-bottom: 8px;">
+          <span style="background: rgba(56, 189, 248, 0.2); color: #38BDF8;">⚡</span>
+          Data Flow 1: User Command (e.g. User Taps Toggle to Turn Light ON)
+        </div>
+        <div style="font-size: 12px; color: #94A3B8; margin-bottom: 6px;">
+          Optimistic UI update $\rightarrow$ Protocol Adapter dispatch $\rightarrow$ Device executes
+        </div>
+
+        <div class="flow-steps">
+          <!-- Step 1 -->
+          <div class="flow-step step-cmd">
+            <div class="flow-step-num">1</div>
+            <div class="flow-step-title">UI Tap</div>
+            <div class="flow-step-desc">User toggles switch on <b>DeviceCard</b>. Optimistic Redux state update.</div>
+            <div class="flow-step-code">dispatch(setDeviceState)</div>
+          </div>
+          <!-- Step 2 -->
+          <div class="flow-step step-cmd">
+            <div class="flow-step-num">2</div>
+            <div class="flow-step-title">Repository</div>
+            <div class="flow-step-desc"><b>DeviceRepository</b> accepts domain command and resolves protocol.</div>
+            <div class="flow-step-code">repo.sendCommand(id, state)</div>
+          </div>
+          <!-- Step 3 -->
+          <div class="flow-step step-cmd">
+            <div class="flow-step-num">3</div>
+            <div class="flow-step-title">Adapter Factory</div>
+            <div class="flow-step-desc">Resolves appropriate adapter based on device configuration.</div>
+            <div class="flow-step-code">factory.getAdapter(proto)</div>
+          </div>
+          <!-- Step 4 -->
+          <div class="flow-step step-cmd">
+            <div class="flow-step-num">4</div>
+            <div class="flow-step-title">Protocol Dispatch</div>
+            <div class="flow-step-desc">Translates to protocol payload and transmits over network.</div>
+            <div class="flow-step-code">MQTT: home/&lt;id&gt;/set<br>HTTP: POST /devices/&lt;id&gt;/set</div>
+          </div>
+          <!-- Step 5 -->
+          <div class="flow-step step-cmd">
+            <div class="flow-step-num">5</div>
+            <div class="flow-step-title">Device Execution</div>
+            <div class="flow-step-desc">Device simulator or hardware applies state change immediately.</div>
+            <div class="flow-step-code">{"on": true, "brightness": 70}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flow 2: State Update -->
+      <div class="panel flow-panel">
+        <div class="panel-title" style="margin-bottom: 8px;">
+          <span style="background: rgba(16, 185, 129, 0.2); color: #34D399;">🔄</span>
+          Data Flow 2: State Update (e.g. Device Changes & Screen Reflects Live)
+        </div>
+        <div style="font-size: 12px; color: #94A3B8; margin-bottom: 6px;">
+          Sensor reading or simulator state update $\rightarrow$ Protocol Ingestion $\rightarrow$ Reactive UI re-render
+        </div>
+
+        <div class="flow-steps">
+          <!-- Step 1 -->
+          <div class="flow-step step-state">
+            <div class="flow-step-num">1</div>
+            <div class="flow-step-title">Device Telemetry</div>
+            <div class="flow-step-desc">Simulator updates state or sensor reads temperature.</div>
+            <div class="flow-step-code">node simulator.js toggle ...</div>
+          </div>
+          <!-- Step 2 -->
+          <div class="flow-step step-state">
+            <div class="flow-step-num">2</div>
+            <div class="flow-step-title">Protocol Ingestion</div>
+            <div class="flow-step-desc"><b>MQTT</b>: Real-time topic subscription.<br><b>HTTP</b>: 5s interval background polling.</div>
+            <div class="flow-step-code">MQTT: home/&lt;id&gt;/state<br>HTTP: GET /devices/&lt;id&gt;</div>
+          </div>
+          <!-- Step 3 -->
+          <div class="flow-step step-state">
+            <div class="flow-step-num">3</div>
+            <div class="flow-step-title">Adapter Mapping</div>
+            <div class="flow-step-desc">Adapter parses wire format into unified <b>DeviceState</b> object.</div>
+            <div class="flow-step-code">listener({id, state})</div>
+          </div>
+          <!-- Step 4 -->
+          <div class="flow-step step-state">
+            <div class="flow-step-num">4</div>
+            <div class="flow-step-title">Store & MMKV</div>
+            <div class="flow-step-desc">Redux updates entity slice and saves synchronously to MMKV storage.</div>
+            <div class="flow-step-code">dispatch(deviceUpdated)<br>MMKV.set(devices)</div>
+          </div>
+          <!-- Step 5 -->
+          <div class="flow-step step-state">
+            <div class="flow-step-num">5</div>
+            <div class="flow-step-title">Reactive UI</div>
+            <div class="flow-step-desc">React native re-renders dashboard and device card with zero delay.</div>
+            <div class="flow-step-code">&lt;DeviceCard state={state}/&gt;</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-tags">
+      <div class="footer-tag"><span>🔒</span> <b>Protocol Agnostic UI:</b> UI never imports MQTT or HTTP directly</div>
+      <div class="footer-tag"><span>🔌</span> <b>Extensible:</b> New protocols implement <code>IProtocolAdapter</code></div>
+      <div class="footer-tag"><span>💾</span> <b>Persistence:</b> MMKV guarantees offline boot resilience</div>
+    </div>
+    <div>Universal IoT Home App Take-Home Deliverable • Architecture Overview Slide</div>
+  </footer>
+
+</body>
+</html>

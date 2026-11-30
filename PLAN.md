@@ -105,7 +105,7 @@ Phase 9 → Deliverables & Submission (Video, Slide, Repo)       (Upcoming)
 > **Target:** MQTT broker jalan, HTTP mock server jalan, simulator device bisa dijalankan recruiter untuk melihat live update di app.
 
 ### 2.1 Message Contract (Dokumentasikan di README)
-- [x] Dokumentasikan message contract MQTT & HTTP di `backend/README.md` dan root README:
+- [x] Dokumentasikan message contract MQTT & HTTP di `simulator/README.md` dan root README:
 
 ```
 ── MQTT Topics ──────────────────────────────────────────────────────
@@ -127,14 +127,14 @@ POST /devices/<deviceId>/set  ← {"on": false}
 > Default: `home/demo-iot-app/<deviceId>/state`.
 
 ### 2.2 MQTT Broker — Mosquitto via Docker
-- [x] Buat `docker-compose.yml` di root dan `backend/` (port 1883 TCP & 9001 WebSocket)
-- [x] Buat `backend/mosquitto/config/mosquitto.conf` (websockets listener + persistence)
+- [x] Buat `docker-compose.yml` di root dan `simulator/` (port 1883 TCP & 9001 WebSocket)
+- [x] Buat `simulator/mosquitto/config/mosquitto.conf` (websockets listener + persistence)
 - [x] Sediakan fallback broker public (`test.mosquitto.org`) jika host tidak memiliki Docker
 
 ### 2.3 HTTP Mock Server — Opsi A (json-server)
-- [x] Buat `backend/db.json` dengan data awal 6 devices, 3 rooms, dan automations
-- [x] Buat `backend/routes.json` dan `backend/middleware.js` untuk URL rewrite & CORS
-- [x] Buat `backend/server.js` berbasis engine `json-server` yang mendukung:
+- [x] Buat `simulator/db.json` dengan data awal 6 devices, 3 rooms, dan automations
+- [x] Buat `simulator/routes.json` dan `simulator/middleware.js` untuk URL rewrite & CORS
+- [x] Buat `simulator/server.js` berbasis engine `json-server` yang mendukung:
   - `GET /devices`
   - `GET /devices/:id`
   - `POST /devices/:id/set` (mengupdate `db.json` & broadcast MQTT)
@@ -142,7 +142,7 @@ POST /devices/<deviceId>/set  ← {"on": false}
 - [x] Verifikasi HTTP endpoint berjalan di port 3001
 
 ### 2.4 Device Simulator CLI
-- [x] Buat `backend/simulator.js` (Node.js CLI):
+- [x] Buat `simulator/simulator.js` (Node.js CLI):
   - `node simulator.js list` (tabel status perangkat)
   - `node simulator.js toggle <deviceId>` (flip on/off)
   - `node simulator.js set <deviceId> <prop> <value>`
@@ -155,7 +155,7 @@ POST /devices/<deviceId>/set  ← {"on": false}
 - [x] Verifikasi `GET /devices/light-01`
 - [x] Verifikasi `POST /devices/light-01/set` berhasil memperbarui state
 - [x] Verifikasi CLI `node simulator.js toggle light-01` memperbarui state dan sinkron dengan HTTP server
-- [x] Dokumentasi lengkap di `backend/README.md`
+- [x] Dokumentasi lengkap di `simulator/README.md`
 
 ---
 
@@ -208,7 +208,7 @@ POST /devices/<deviceId>/set  ← {"on": false}
 - [x] Handle fallback ke MMKV cache dan mock data saat server offline
 
 ### 3.4 Mock Fallback Data Source
-- [x] Buat `src/data/datasources/MockDeviceDataSource.ts` (6 devices sinkron dengan `backend/db.json`)
+- [x] Buat `src/data/datasources/MockDeviceDataSource.ts` (6 devices sinkron dengan `simulator/db.json`)
 - [x] Buat `src/data/datasources/MockRoomDataSource.ts` (3 rooms default)
 - [x] Buat `src/data/datasources/MockAutomationDataSource.ts` (2 contoh automation rules)
 - [x] Buat `src/data/datasources/MockHistoricalTemperature.ts` (data 24 jam untuk chart)
