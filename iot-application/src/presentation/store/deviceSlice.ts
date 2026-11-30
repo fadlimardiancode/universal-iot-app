@@ -123,6 +123,9 @@ export const deviceSlice = createSlice({
         state.devices[index].status = status;
       }
     },
+    clearDeviceError: (state) => {
+      state.error = null;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -140,6 +143,16 @@ export const deviceSlice = createSlice({
         state.error = action.payload as string;
       })
       // Toggle device (optimistic)
+      .addCase(toggleDeviceAction.pending, (state, action) => {
+        const { id, currentState } = action.meta.arg;
+        const index = state.devices.findIndex((d) => d.id === id);
+        if (index !== -1) {
+          state.devices[index].isOn = !currentState;
+          if (state.devices[index].type === 'lock') {
+            state.devices[index].isLocked = currentState;
+          }
+        }
+      })
       .addCase(toggleDeviceAction.fulfilled, (state, action) => {
         if (action.payload) {
           const index = state.devices.findIndex((d) => d.id === action.payload!.id);
@@ -147,6 +160,17 @@ export const deviceSlice = createSlice({
             state.devices[index] = action.payload;
           }
         }
+      })
+      .addCase(toggleDeviceAction.rejected, (state, action) => {
+        const { id, currentState } = action.meta.arg;
+        const index = state.devices.findIndex((d) => d.id === id);
+        if (index !== -1) {
+          state.devices[index].isOn = currentState;
+          if (state.devices[index].type === 'lock') {
+            state.devices[index].isLocked = !currentState;
+          }
+        }
+        state.error = action.payload as string;
       })
       // Adjust temperature
       .addCase(adjustTemperatureAction.fulfilled, (state, action) => {
@@ -157,6 +181,9 @@ export const deviceSlice = createSlice({
           }
         }
       })
+      .addCase(adjustTemperatureAction.rejected, (state, action) => {
+        state.error = action.payload as string;
+      })
       // Adjust brightness
       .addCase(adjustBrightnessAction.fulfilled, (state, action) => {
         if (action.payload) {
@@ -165,6 +192,9 @@ export const deviceSlice = createSlice({
             state.devices[index] = action.payload;
           }
         }
+      })
+      .addCase(adjustBrightnessAction.rejected, (state, action) => {
+        state.error = action.payload as string;
       })
       // Add device
       .addCase(addDeviceAction.fulfilled, (state, action) => {
@@ -182,6 +212,7 @@ export const {
   setSelectedDevice,
   updateDeviceFromMqtt,
   updateDeviceStatusFromMqtt,
+  clearDeviceError,
 } = deviceSlice.actions;
 
 export default deviceSlice.reducer;

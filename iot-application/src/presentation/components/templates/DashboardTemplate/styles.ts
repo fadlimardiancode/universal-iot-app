@@ -47,6 +47,31 @@ export const styles = StyleSheet.create({
     fontWeight: '700',
     marginBottom: 2,
   },
+  errorBannerWrapper: {
+    marginHorizontal: 16,
+    marginBottom: 14,
+  },
+  errorBannerCard: {
+    borderRadius: 12,
+  },
+  errorBannerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+  errorBannerIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  errorBannerTextCol: {
+    flex: 1,
+    marginRight: 8,
+  },
   section: {
     marginTop: 20,
     paddingHorizontal: 16,

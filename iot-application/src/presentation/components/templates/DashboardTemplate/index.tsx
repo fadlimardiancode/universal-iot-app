@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ScrollView, RefreshControl } from 'react-native';
+import { View, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { Card, useTheme } from 'react-native-paper';
 import { AppText } from '../../atoms/AppText';
 import { AppBadge } from '../../atoms/AppBadge';
@@ -20,6 +20,8 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({
   favoriteDevices,
   mqttConnected,
   nextAutomation,
+  errorMessage,
+  onDismissError,
   onDevicePress,
   onDeviceToggle,
   onAdjustTemp,
@@ -52,6 +54,61 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({
           color={mqttConnected ? '#198754' : '#6C757D'}
         />
       </View>
+
+      {/* Prominent Error Banner when an action or transport fails */}
+      {errorMessage && (
+        <View style={styles.errorBannerWrapper}>
+          <Card
+            style={[
+              styles.errorBannerCard,
+              {
+                backgroundColor: theme.dark ? '#3B181E' : '#FDE8E8',
+                borderColor: theme.dark ? '#842029' : '#F5C2C7',
+                borderWidth: 1,
+              },
+            ]}
+          >
+            <Card.Content style={styles.errorBannerContent}>
+              <View
+                style={[
+                  styles.errorBannerIconBox,
+                  { backgroundColor: theme.dark ? '#5A1A22' : '#F8D7DA' },
+                ]}
+              >
+                <AppIcon
+                  name="alert-circle-outline"
+                  size={20}
+                  color={theme.colors.error}
+                />
+              </View>
+              <View style={styles.errorBannerTextCol}>
+                <AppText
+                  variant="caption"
+                  color={theme.colors.error}
+                  weight="700"
+                  style={styles.automationBannerHeader}
+                >
+                  COMMAND FAILED • TRANSPORT ERROR
+                </AppText>
+                <AppText
+                  variant="body2"
+                  color={theme.dark ? '#F8D7DA' : '#842029'}
+                >
+                  {errorMessage}
+                </AppText>
+              </View>
+              {onDismissError && (
+                <TouchableOpacity
+                  onPress={onDismissError}
+                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                >
+                  <AppIcon name="close" size={18} color={theme.colors.error} />
+                </TouchableOpacity>
+              )}
+            </Card.Content>
+          </Card>
+        </View>
+      )}
 
       {/* Next Upcoming Automation Banner */}
       {nextAutomation && (

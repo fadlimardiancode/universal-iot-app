@@ -8,12 +8,14 @@ export class MqttProtocolAdapter implements IProtocolAdapter {
 
   async sendState(device: Device, payload: MqttSetPayload): Promise<boolean> {
     try {
-      if (device.connectionConfig?.topic) {
-        mqttService.publishCommand(device.id, payload, device.connectionConfig.topic);
-      } else {
-        mqttService.publishCommand(device.id, payload);
+      if (!mqttService.getConnected()) {
+        console.warn(`[MqttProtocolAdapter] Broker not connected for device ${device.id}`);
+        return false;
       }
-      return true;
+      const sent = device.connectionConfig?.topic
+        ? mqttService.publishCommand(device.id, payload, device.connectionConfig.topic)
+        : mqttService.publishCommand(device.id, payload);
+      return sent !== false;
     } catch (err) {
       console.error(`[MqttProtocolAdapter] Failed to send state to ${device.id}:`, err);
       return false;

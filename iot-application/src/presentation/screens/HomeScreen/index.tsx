@@ -1,10 +1,12 @@
 import React, { useCallback, useState } from 'react';
+import { Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { useAppDispatch, useAppSelector } from '../../store';
 import {
   toggleDeviceAction,
   adjustTemperatureAction,
+  clearDeviceError,
 } from '../../store/deviceSlice';
 import { DashboardTemplate } from '../../components/templates';
 import { RootStackParamList } from '../../navigation/types';
@@ -18,6 +20,7 @@ export const HomeScreen: React.FC = () => {
   const rooms = useAppSelector((state) => state.rooms.rooms);
   const automations = useAppSelector((state) => state.automations.automations);
   const isMqttConnected = useAppSelector((state) => state.connectivity.mqttConnected);
+  const deviceError = useAppSelector((state) => state.devices.error);
 
   const [refreshing, setRefreshing] = useState(false);
 
@@ -59,17 +62,33 @@ export const HomeScreen: React.FC = () => {
   );
 
   const handleDeviceToggle = useCallback(
-    (deviceId: string, currentState: boolean) => {
-      dispatch(toggleDeviceAction({ id: deviceId, currentState }));
+    async (deviceId: string, currentState: boolean) => {
+      const res = await dispatch(toggleDeviceAction({ id: deviceId, currentState }));
+      if (toggleDeviceAction.rejected.match(res)) {
+        Alert.alert(
+          'Failed to Control Device',
+          (res.payload as string) || 'Connection to broker or server failed.',
+          [{ text: 'OK', onPress: () => dispatch(clearDeviceError()) }]
+        );
+      }
     },
     [dispatch],
   );
 
   const handleAdjustTemp = useCallback(
-    (deviceId: string, delta: number) => {
+    async (deviceId: string, delta: number) => {
       const dev = devices.find((d) => d.id === deviceId);
       if (dev && dev.temperature !== undefined) {
-        dispatch(adjustTemperatureAction({ id: deviceId, temperature: dev.temperature + delta }));
+        const res = await dispatch(
+          adjustTemperatureAction({ id: deviceId, temperature: dev.temperature + delta })
+        );
+        if (adjustTemperatureAction.rejected.match(res)) {
+          Alert.alert(
+            'Failed to Adjust Temperature',
+            (res.payload as string) || 'Connection to broker or server failed.',
+            [{ text: 'OK', onPress: () => dispatch(clearDeviceError()) }]
+          );
+        }
       }
     },
     [dispatch, devices],
@@ -101,6 +120,8 @@ export const HomeScreen: React.FC = () => {
       devices={devices}
       favoriteDevices={devices.slice(0, 5)}
       nextAutomation={nextAutomationInfo}
+      errorMessage={deviceError}
+      onDismissError={() => dispatch(clearDeviceError())}
       onDevicePress={handleDevicePress}
       onDeviceToggle={handleDeviceToggle}
       onAdjustTemp={handleAdjustTemp}

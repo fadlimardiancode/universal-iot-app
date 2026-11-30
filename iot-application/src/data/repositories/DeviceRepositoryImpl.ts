@@ -6,6 +6,7 @@ import { httpProtocolAdapter } from '../adapters/HttpProtocolAdapter';
 import { httpService } from '../datasources/HttpService';
 import { StorageService } from '../../core/utils/storage';
 import { APP_CONFIG } from '../../core/constants/config';
+import { INITIAL_MOCK_DEVICES } from '../datasources/MockDeviceDataSource';
 
 export class DeviceRepositoryImpl implements IDeviceRepository {
   private adapters: Map<string, IProtocolAdapter> = new Map();
@@ -23,18 +24,35 @@ export class DeviceRepositoryImpl implements IDeviceRepository {
     return this.adapters.get(protocol) || mqttProtocolAdapter;
   }
 
-  async getDevices(): Promise<Device[]> {
-    const devices = await httpService.fetchDevices();
-    // Ensure all devices have default protocol if missing
-    return devices.map((d) => ({
+  private getStoredDevices(): Device[] {
+    const list = StorageService.getObject<Device[]>(APP_CONFIG.STORAGE_KEYS.DEVICES);
+    if (list && list.length > 0) {
+      return list;
+    }
+    const seed = INITIAL_MOCK_DEVICES.map((d) => ({
       ...d,
       protocol: d.protocol || 'mqtt',
     }));
+    StorageService.setObject(APP_CONFIG.STORAGE_KEYS.DEVICES, seed);
+    return seed;
+  }
+
+  async getDevices(): Promise<Device[]> {
+    const devices = await httpService.fetchDevices();
+    const resolved = devices.map((d) => ({
+      ...d,
+      protocol: d.protocol || 'mqtt',
+    }));
+    StorageService.setObject(APP_CONFIG.STORAGE_KEYS.DEVICES, resolved);
+    return resolved;
   }
 
   async getDeviceById(id: string): Promise<Device | null> {
     const device = await httpService.fetchDevice(id);
-    if (!device) return null;
+    if (!device) {
+      const stored = this.getStoredDevices();
+      return stored.find((d) => d.id === id) || null;
+    }
     return {
       ...device,
       protocol: device.protocol || 'mqtt',
@@ -45,13 +63,25 @@ export class DeviceRepositoryImpl implements IDeviceRepository {
     const nextState = !currentState;
     const payload: MqttSetPayload = { on: nextState };
 
-    const currentList = StorageService.getObject<Device[]>(APP_CONFIG.STORAGE_KEYS.DEVICES) || [];
+    const currentList = this.getStoredDevices();
     const device = currentList.find((d) => d.id === id);
+
+    if (!device) {
+      throw new Error(`Device with ID "${id}" was not found.`);
+    }
 
     // Delegate to the appropriate protocol adapter
     const adapter = this.getAdapter(device);
-    if (device) {
-      await adapter.sendState(device, payload);
+    const success = await adapter.sendState(device, payload);
+    if (!success) {
+      const protocolName = (device.protocol || 'mqtt').toUpperCase();
+      const endpoint =
+        device.protocol === 'http'
+          ? device.connectionConfig?.baseUrl || APP_CONFIG.HTTP_BASE_URL
+          : device.connectionConfig?.brokerUrl || APP_CONFIG.MQTT_BROKER_URL;
+      throw new Error(
+        `Cannot control ${device.name}: ${protocolName} broker/server unreachable at ${endpoint}`
+      );
     }
 
     // Update local storage cache
@@ -66,12 +96,24 @@ export class DeviceRepositoryImpl implements IDeviceRepository {
   async adjustTemperature(id: string, temperature: number): Promise<Device | null> {
     const payload: MqttSetPayload = { temperature };
 
-    const currentList = StorageService.getObject<Device[]>(APP_CONFIG.STORAGE_KEYS.DEVICES) || [];
+    const currentList = this.getStoredDevices();
     const device = currentList.find((d) => d.id === id);
 
+    if (!device) {
+      throw new Error(`Device with ID "${id}" was not found.`);
+    }
+
     const adapter = this.getAdapter(device);
-    if (device) {
-      await adapter.sendState(device, payload);
+    const success = await adapter.sendState(device, payload);
+    if (!success) {
+      const protocolName = (device.protocol || 'mqtt').toUpperCase();
+      const endpoint =
+        device.protocol === 'http'
+          ? device.connectionConfig?.baseUrl || APP_CONFIG.HTTP_BASE_URL
+          : device.connectionConfig?.brokerUrl || APP_CONFIG.MQTT_BROKER_URL;
+      throw new Error(
+        `Cannot control ${device.name}: ${protocolName} broker/server unreachable at ${endpoint}`
+      );
     }
 
     const nextList = currentList.map((d) =>
@@ -85,12 +127,24 @@ export class DeviceRepositoryImpl implements IDeviceRepository {
   async adjustBrightness(id: string, brightness: number): Promise<Device | null> {
     const payload: MqttSetPayload = { brightness };
 
-    const currentList = StorageService.getObject<Device[]>(APP_CONFIG.STORAGE_KEYS.DEVICES) || [];
+    const currentList = this.getStoredDevices();
     const device = currentList.find((d) => d.id === id);
 
+    if (!device) {
+      throw new Error(`Device with ID "${id}" was not found.`);
+    }
+
     const adapter = this.getAdapter(device);
-    if (device) {
-      await adapter.sendState(device, payload);
+    const success = await adapter.sendState(device, payload);
+    if (!success) {
+      const protocolName = (device.protocol || 'mqtt').toUpperCase();
+      const endpoint =
+        device.protocol === 'http'
+          ? device.connectionConfig?.baseUrl || APP_CONFIG.HTTP_BASE_URL
+          : device.connectionConfig?.brokerUrl || APP_CONFIG.MQTT_BROKER_URL;
+      throw new Error(
+        `Cannot control ${device.name}: ${protocolName} broker/server unreachable at ${endpoint}`
+      );
     }
 
     const nextList = currentList.map((d) =>

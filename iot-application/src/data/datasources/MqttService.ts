@@ -74,10 +74,10 @@ class MqttService {
     }
   }
 
-  publishCommand(deviceId: string, payload: MqttSetPayload, customTopic?: string): void {
+  publishCommand(deviceId: string, payload: MqttSetPayload, customTopic?: string): boolean {
     if (!this.client || !this.isConnected) {
       console.warn(`[MqttService] Cannot publish to ${deviceId}: broker not connected`);
-      return;
+      return false;
     }
 
     const topic = customTopic ? `${customTopic}/set` : `${APP_CONFIG.MQTT_TOPIC_PREFIX}/${deviceId}/set`;
@@ -90,6 +90,7 @@ class MqttService {
         console.log(`[MqttService] Published to ${topic}:`, payload);
       }
     });
+    return true;
   }
 
   onDeviceState(cb: DeviceStateCallback): () => void {
