@@ -7,6 +7,7 @@ A modern smart home mobile application built with **React Native CLI (TypeScript
 ## 🔗 Deliverables & Quick Links
 
 - 🎥 **Demo Video (3–5 min):** [Watch Demo Video (YouTube / Loom / Google Drive)](https://youtu.be/placeholder-demo-video) *(Replace with your unlisted video URL)*
+  - 📖 *Recording script & checklist:* [DEMO_VIDEO_GUIDE.md](DEMO_VIDEO_GUIDE.md)
 - 📊 **Architecture Slide:** [docs/architecture-slide.png](docs/architecture-slide.png) | [docs/architecture-slide.pdf](docs/architecture-slide.pdf)
 - 📁 **Device Simulator:** [simulator/](simulator/)
 - 📱 **Mobile Application:** [iot-application/](iot-application/)
