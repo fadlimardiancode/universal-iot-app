@@ -23,6 +23,7 @@ export const HomeScreen: React.FC = () => {
   const rooms = useAppSelector((state) => state.rooms.rooms);
   const automations = useAppSelector((state) => state.automations.automations);
   const isMqttConnected = useAppSelector((state) => state.connectivity.mqttConnected);
+  const isHttpReachable = useAppSelector((state) => state.connectivity.httpReachable);
   const deviceError = useAppSelector((state) => state.devices.error);
 
   const [refreshing, setRefreshing] = useState(false);
@@ -121,13 +122,16 @@ export const HomeScreen: React.FC = () => {
       protocol: DeviceProtocol;
       connectionConfig?: DeviceConnectionConfig;
     }) => {
+      const isTransportAvailable =
+        newDevice.protocol === 'http' ? isHttpReachable : isMqttConnected;
+
       dispatch(
         addDeviceAction({
           id: `dev_${Date.now()}`,
           name: newDevice.name,
           type: newDevice.type,
           roomId: newDevice.roomId,
-          status: 'online',
+          status: isTransportAvailable ? 'online' : 'offline',
           isOn: newDevice.type === 'sensor' ? true : false,
           protocol: newDevice.protocol,
           connectionConfig: newDevice.connectionConfig,
@@ -138,7 +142,7 @@ export const HomeScreen: React.FC = () => {
         }),
       );
     },
-    [dispatch],
+    [dispatch, isHttpReachable, isMqttConnected],
   );
 
   return (

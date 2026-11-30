@@ -28,6 +28,8 @@ export const RoomDetailScreen: React.FC = () => {
   const devices = useAppSelector((state) =>
     state.devices.devices.filter((d) => d.roomId === roomId),
   );
+  const isMqttConnected = useAppSelector((state) => state.connectivity.mqttConnected);
+  const isHttpReachable = useAppSelector((state) => state.connectivity.httpReachable);
   const deviceError = useAppSelector((state) => state.devices.error);
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -81,13 +83,16 @@ export const RoomDetailScreen: React.FC = () => {
       protocol: DeviceProtocol;
       connectionConfig?: DeviceConnectionConfig;
     }) => {
+      const isTransportAvailable =
+        newDevice.protocol === 'http' ? isHttpReachable : isMqttConnected;
+
       dispatch(
         addDeviceAction({
           id: `dev_${Date.now()}`,
           name: newDevice.name,
           type: newDevice.type,
           roomId: newDevice.roomId,
-          status: 'online',
+          status: isTransportAvailable ? 'online' : 'offline',
           isOn: newDevice.type === 'sensor' ? true : false,
           protocol: newDevice.protocol,
           connectionConfig: newDevice.connectionConfig,
@@ -98,7 +103,7 @@ export const RoomDetailScreen: React.FC = () => {
         }),
       );
     },
-    [dispatch],
+    [dispatch, isHttpReachable, isMqttConnected],
   );
 
   const handleDeleteRoom = useCallback(() => {

@@ -45,15 +45,22 @@ Folder ini berisi infrastruktur simulator perangkat IoT dan mock server untuk pe
 
 ## 🚀 Cara Menjalankan
 
-### 1. Jalankan MQTT Broker (Mosquitto)
-```bash
-# Menjalankan Mosquitto via Docker
-docker compose up -d
+### 1. Jalankan MQTT Broker
+Pilih salah satu opsi:
 
-# Atau jalankan dari folder simulator
-cd simulator && docker compose up -d
+**Opsi A: Built-in Node.js MQTT Broker (Tanpa Docker - Cepat & Ringan)**
+```bash
+cd simulator
+npm run broker
 ```
-*(Catatan: Jika Docker tidak tersedia di lingkungan Anda, simulator dan aplikasi dapat menggunakan public broker `test.mosquitto.org:1883` / `wss://test.mosquitto.org:8081`).*
+*(Membuka port 1883 TCP untuk CLI & port 9001 WebSocket untuk React Native secara native via Node.js)*
+
+**Opsi B: Mosquitto via Docker**
+```bash
+cd simulator
+docker compose up -d
+```
+*(Pastikan aplikasi Docker Desktop di Mac sudah dibuka dan dalam keadaan running)*
 
 ### 2. Jalankan HTTP Mock Server
 ```bash

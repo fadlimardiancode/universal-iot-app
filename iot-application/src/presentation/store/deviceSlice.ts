@@ -115,6 +115,7 @@ export const deviceSlice = createSlice({
         const current = state.devices[index];
         state.devices[index] = {
           ...current,
+          status: 'online',
           isOn: payload.on !== undefined ? payload.on : current.isOn,
           brightness: payload.brightness !== undefined ? payload.brightness : current.brightness,
           temperature: payload.temperature !== undefined ? payload.temperature : current.temperature,

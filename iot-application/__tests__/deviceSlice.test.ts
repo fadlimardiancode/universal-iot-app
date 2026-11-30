@@ -78,4 +78,35 @@ describe('deviceSlice', () => {
     const updated = state.devices.find((d) => d.id === 'light-01');
     expect(updated?.status).toBe('offline');
   });
+
+  it('should mark device as online when state payload is received from MQTT', () => {
+    const offlineDevices: Device[] = [
+      {
+        id: 'light-offline',
+        name: 'Offline Light',
+        type: 'light',
+        roomId: 'room-1',
+        isOn: false,
+        status: 'offline',
+      },
+    ];
+    const initialState: DeviceState = {
+      devices: offlineDevices,
+      loading: false,
+      error: null,
+      selectedDeviceId: null,
+    };
+
+    const state = deviceReducer(
+      initialState,
+      updateDeviceFromMqtt({
+        id: 'light-offline',
+        payload: { on: true, brightness: 50 },
+      })
+    );
+
+    const updated = state.devices.find((d) => d.id === 'light-offline');
+    expect(updated?.status).toBe('online');
+    expect(updated?.isOn).toBe(true);
+  });
 });
