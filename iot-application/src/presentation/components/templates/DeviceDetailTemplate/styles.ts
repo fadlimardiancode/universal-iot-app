@@ -35,15 +35,6 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  brightnessButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 12,
-  },
-  stepButton: {
-    flex: 1,
-    marginHorizontal: 4,
-  },
   humidityText: {
     marginTop: 16,
     textAlign: 'center',

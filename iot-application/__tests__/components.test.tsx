@@ -3,6 +3,7 @@ import { render, fireEvent } from '@testing-library/react-native';
 import { Provider as PaperProvider } from 'react-native-paper';
 import { DeviceToggleRow } from '../src/presentation/components/molecules/DeviceToggleRow';
 import { SummaryCard } from '../src/presentation/components/molecules/SummaryCard';
+import { BrightnessControl } from '../src/presentation/components/molecules/BrightnessControl';
 import { DeviceCard } from '../src/presentation/components/organisms/DeviceCard';
 import { lightTheme } from '../src/core/theme';
 import { Device } from '../src/domain/entities/Device';
@@ -100,6 +101,25 @@ describe('Component Tests (Molecules & Organisms)', () => {
       expect(getByText('Master AC')).toBeTruthy();
       expect(getByText(/24\.5/)).toBeTruthy();
       expect(getByText(/58/)).toBeTruthy();
+    });
+  });
+
+  describe('BrightnessControl', () => {
+    it('renders non-preset brightness values accurately and triggers preset change', () => {
+      const mockChange = jest.fn();
+      const { getByText, getAllByText, getByTestId } = renderWithTheme(
+        <BrightnessControl value={40} onChange={mockChange} />
+      );
+
+      expect(getByText('40%')).toBeTruthy();
+      expect(getByTestId('brightness-slider-track')).toBeTruthy();
+
+      fireEvent.press(getByText('75%'));
+      expect(mockChange).toHaveBeenCalledWith(75);
+
+      const zeroElements = getAllByText('0%');
+      fireEvent.press(zeroElements[zeroElements.length - 1]);
+      expect(mockChange).toHaveBeenCalledWith(0);
     });
   });
 });

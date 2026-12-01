@@ -77,7 +77,13 @@ export const DeviceDetailScreen: React.FC = () => {
 
   const handleBrightnessChange = useCallback(async (brightness: number) => {
     if (!device) return;
-    const res = await dispatch(adjustBrightnessAction({ id: device.id, brightness }));
+    const res = await dispatch(
+      adjustBrightnessAction({
+        id: device.id,
+        brightness,
+        previousBrightness: device.brightness ?? 0,
+      })
+    );
     if (adjustBrightnessAction.rejected.match(res)) {
       Alert.alert(
         'Failed to Adjust Brightness',

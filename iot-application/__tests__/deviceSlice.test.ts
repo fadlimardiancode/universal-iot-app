@@ -2,6 +2,7 @@ import deviceReducer, {
   setDevices,
   updateDeviceFromMqtt,
   updateDeviceStatusFromMqtt,
+  adjustBrightnessAction,
   DeviceState,
 } from '../src/presentation/store/deviceSlice';
 import { Device } from '../src/domain/entities/Device';
@@ -108,5 +109,37 @@ describe('deviceSlice', () => {
     const updated = state.devices.find((d) => d.id === 'light-offline');
     expect(updated?.status).toBe('online');
     expect(updated?.isOn).toBe(true);
+  });
+
+  it('should apply optimistic brightness update and roll back on failure', () => {
+    const initialState: DeviceState = {
+      devices: sampleDevices,
+      loading: false,
+      error: null,
+      selectedDeviceId: null,
+    };
+
+    const optimisticState = deviceReducer(
+      initialState,
+      adjustBrightnessAction.pending('req-1', {
+        id: 'light-01',
+        brightness: 40,
+        previousBrightness: 80,
+      })
+    );
+    expect(optimisticState.devices.find((d) => d.id === 'light-01')?.brightness).toBe(40);
+
+    const rolledBackState = deviceReducer(
+      optimisticState,
+      adjustBrightnessAction.rejected(
+        new Error('Network error'),
+        'req-1',
+        { id: 'light-01', brightness: 40, previousBrightness: 80 },
+        'MQTT broker unreachable'
+      )
+    );
+    const reverted = rolledBackState.devices.find((d) => d.id === 'light-01');
+    expect(reverted?.brightness).toBe(80);
+    expect(rolledBackState.error).toBe('MQTT broker unreachable');
   });
 });

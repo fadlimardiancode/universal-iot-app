@@ -51,7 +51,7 @@ export const adjustTemperatureAction = createAsyncThunk<
 
 export const adjustBrightnessAction = createAsyncThunk<
   Device | null,
-  { id: string; brightness: number }
+  { id: string; brightness: number; previousBrightness?: number }
 >('devices/adjustBrightness', async ({ id, brightness }, { rejectWithValue }) => {
   try {
     return await deviceRepository.adjustBrightness(id, brightness);
@@ -196,7 +196,14 @@ export const deviceSlice = createSlice({
       .addCase(adjustTemperatureAction.rejected, (state, action) => {
         state.error = action.payload as string;
       })
-      // Adjust brightness
+      // Adjust brightness (optimistic with rollback)
+      .addCase(adjustBrightnessAction.pending, (state, action) => {
+        const { id, brightness } = action.meta.arg;
+        const index = state.devices.findIndex((d) => d.id === id);
+        if (index !== -1) {
+          state.devices[index].brightness = brightness;
+        }
+      })
       .addCase(adjustBrightnessAction.fulfilled, (state, action) => {
         if (action.payload) {
           const index = state.devices.findIndex((d) => d.id === action.payload!.id);
@@ -206,6 +213,13 @@ export const deviceSlice = createSlice({
         }
       })
       .addCase(adjustBrightnessAction.rejected, (state, action) => {
+        const { id, previousBrightness } = action.meta.arg;
+        if (previousBrightness !== undefined) {
+          const index = state.devices.findIndex((d) => d.id === id);
+          if (index !== -1) {
+            state.devices[index].brightness = previousBrightness;
+          }
+        }
         state.error = action.payload as string;
       })
       // Add device

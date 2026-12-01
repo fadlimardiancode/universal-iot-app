@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { Card, useTheme } from 'react-native-paper';
 import { AppText } from '../../atoms/AppText';
 import { AppSwitch } from '../../atoms/AppSwitch';
@@ -7,6 +7,7 @@ import { AppButton } from '../../atoms/AppButton';
 import { AppBadge } from '../../atoms/AppBadge';
 import { AppIcon } from '../../atoms/AppIcon';
 import { TemperatureControl } from '../../molecules/TemperatureControl';
+import { BrightnessControl } from '../../molecules/BrightnessControl';
 import { styles } from './styles';
 import { DeviceDetailTemplateProps } from './types';
 
@@ -125,20 +126,10 @@ export const DeviceDetailTemplate: React.FC<DeviceDetailTemplateProps> = ({
       {device.type === 'light' && (
         <Card style={styles.controlCard}>
           <Card.Content>
-            <AppText variant="subtitle1">
-              Brightness: {device.brightness ?? 0}%
-            </AppText>
-            <View style={styles.brightnessButtons}>
-              {[25, 50, 75, 100].map((level) => (
-                <AppButton
-                  key={level}
-                  label={`${level}%`}
-                  variant={device.brightness === level ? 'primary' : 'outlined'}
-                  size="sm"
-                  onPress={() => onBrightnessChange && onBrightnessChange(level)}
-                />
-              ))}
-            </View>
+            <BrightnessControl
+              value={device.brightness ?? 0}
+              onChange={(level) => onBrightnessChange && onBrightnessChange(level)}
+            />
           </Card.Content>
         </Card>
       )}
