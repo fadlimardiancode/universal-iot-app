@@ -5,10 +5,16 @@
   <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0">
   <title>Universal IoT Home App - Architecture & Data Flow</title>
   <style>
+    @page {
+      size: 1920px 1080px;
+      margin: 0;
+    }
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
     body {
       width: 1920px;
@@ -243,11 +249,12 @@
     }
     .flow-step-code {
       margin-top: auto;
-      padding-top: 6px;
-      font-size: 10px;
-      font-family: monospace;
+      padding-top: 8px;
+      font-size: 9.5px;
+      line-height: 1.45;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       color: #38BDF8;
-      word-break: break-all;
+      overflow-wrap: break-word;
     }
 
     /* Flow Step Arrow */
@@ -335,19 +342,19 @@
           </div>
           <div class="layer-chips">
             <span class="chip">Atoms (Button, Switch, Badge)</span>
-            <span class="chip">Molecules (ToggleRow)</span>
+            <span class="chip">Molecules (Brightness, Temp)</span>
             <span class="chip">Organisms (DeviceCard)</span>
-            <span class="chip">Templates</span>
+            <span class="chip">Templates &amp; Screens</span>
             <span class="chip">Redux Toolkit</span>
           </div>
         </div>
 
-        <div style="text-align: center; color: #64748B; font-size: 12px; margin: -4px 0;">▼ invokes Use Cases & uses Common Models</div>
+        <div style="text-align: center; color: #64748B; font-size: 12px; margin: -4px 0;">▼ invokes Use Cases &amp; uses Common Models</div>
 
         <!-- Domain -->
         <div class="layer-card layer-domain">
           <div class="layer-header">
-            <span class="layer-name">2. Domain Layer (Entities & Abstraction Contracts)</span>
+            <span class="layer-name">2. Domain Layer (Entities &amp; Abstraction Contracts)</span>
             <span class="layer-rule" style="background: #9333EA; color: #fff;">CORE (Zero Dependencies)</span>
           </div>
           <div class="layer-details">
@@ -355,46 +362,46 @@
           </div>
           <div class="layer-chips">
             <span class="chip">Device Entity</span>
-            <span class="chip">DeviceType (LIGHT, PLUG, SENSOR)</span>
+            <span class="chip">DeviceType (light, plug, sensor, …)</span>
             <span class="chip">IDeviceRepository</span>
             <span class="chip">IProtocolAdapter</span>
           </div>
         </div>
 
-        <div style="text-align: center; color: #64748B; font-size: 12px; margin: -4px 0;">▲ implements Interfaces & Adapters</div>
+        <div style="text-align: center; color: #64748B; font-size: 12px; margin: -4px 0;">▲ implements Interfaces &amp; Adapters</div>
 
         <!-- Data -->
         <div class="layer-card layer-data">
           <div class="layer-header">
-            <span class="layer-name">3. Data Layer (Protocol Adapters & Repository)</span>
+            <span class="layer-name">3. Data Layer (Protocol Adapters &amp; Repository)</span>
             <span class="layer-rule">Depends on Domain</span>
           </div>
           <div class="layer-details">
-            Translates protocol-specific payloads to common model. New protocols (BLE/Matter) plug in without touching UI.
+            Translates protocol-specific payloads to common model. New protocols (BLE/WebSocket) plug in without touching UI.
           </div>
           <div class="layer-chips">
-            <span class="chip">ProtocolAdapterFactory</span>
+            <span class="chip">DeviceRepositoryImpl</span>
             <span class="chip">MqttProtocolAdapter</span>
             <span class="chip">HttpProtocolAdapter (5s Polling)</span>
-            <span class="chip">DeviceRepositoryImpl</span>
+            <span class="chip">MqttService &amp; HttpService</span>
           </div>
         </div>
 
-        <div style="text-align: center; color: #64748B; font-size: 12px; margin: -4px 0;">▼ connects to Transports & Hardware</div>
+        <div style="text-align: center; color: #64748B; font-size: 12px; margin: -4px 0;">▼ connects to Transports &amp; Storage</div>
 
         <!-- Infrastructure -->
         <div class="layer-card layer-infra">
           <div class="layer-header">
-            <span class="layer-name">4. Transport & Storage Infrastructure</span>
+            <span class="layer-name">4. Transport &amp; Storage Infrastructure</span>
             <span class="layer-rule">External I/O</span>
           </div>
           <div class="layer-details">
-            High-speed native storage and standard network protocols for real-time and fallback persistence.
+            High-speed native storage and standard network protocols for real-time sync and offline fallback persistence.
           </div>
           <div class="layer-chips">
             <span class="chip">react-native-mmkv (Sync Storage)</span>
             <span class="chip">MQTT Broker (ws://localhost:9001)</span>
-            <span class="chip">HTTP REST Mock (Port 3000)</span>
+            <span class="chip">HTTP REST Mock (Port 3001)</span>
           </div>
         </div>
 
@@ -411,7 +418,7 @@
           Data Flow 1: User Command (e.g. User Taps Toggle to Turn Light ON)
         </div>
         <div style="font-size: 12px; color: #94A3B8; margin-bottom: 6px;">
-          Optimistic UI update $\rightarrow$ Protocol Adapter dispatch $\rightarrow$ Device executes
+          Optimistic UI update &rarr; Protocol Adapter dispatch &rarr; Device executes
         </div>
 
         <div class="flow-steps">
@@ -419,36 +426,36 @@
           <div class="flow-step step-cmd">
             <div class="flow-step-num">1</div>
             <div class="flow-step-title">UI Tap</div>
-            <div class="flow-step-desc">User toggles switch on <b>DeviceCard</b>. Optimistic Redux state update.</div>
-            <div class="flow-step-code">dispatch(setDeviceState)</div>
+            <div class="flow-step-desc">User toggles switch on <b>DeviceCard</b>. Optimistic Redux update (auto rollback on fail).</div>
+            <div class="flow-step-code">dispatch(<br>toggleDeviceAction)</div>
           </div>
           <!-- Step 2 -->
           <div class="flow-step step-cmd">
             <div class="flow-step-num">2</div>
             <div class="flow-step-title">Repository</div>
-            <div class="flow-step-desc"><b>DeviceRepository</b> accepts domain command and resolves protocol.</div>
-            <div class="flow-step-code">repo.sendCommand(id, state)</div>
+            <div class="flow-step-desc"><b>DeviceRepositoryImpl</b> executes command and caches to MMKV only if transport succeeds.</div>
+            <div class="flow-step-code">repo.toggleDevice(<br>id, currentState)</div>
           </div>
           <!-- Step 3 -->
           <div class="flow-step step-cmd">
             <div class="flow-step-num">3</div>
-            <div class="flow-step-title">Adapter Factory</div>
-            <div class="flow-step-desc">Resolves appropriate adapter based on device configuration.</div>
-            <div class="flow-step-code">factory.getAdapter(proto)</div>
+            <div class="flow-step-title">Adapter Routing</div>
+            <div class="flow-step-desc">Resolves matching <b>IProtocolAdapter</b> from map by <code>device.protocol</code>.</div>
+            <div class="flow-step-code">this.getAdapter(device)<br>adapter.sendState(...)</div>
           </div>
           <!-- Step 4 -->
           <div class="flow-step step-cmd">
             <div class="flow-step-num">4</div>
             <div class="flow-step-title">Protocol Dispatch</div>
-            <div class="flow-step-desc">Translates to protocol payload and transmits over network.</div>
-            <div class="flow-step-code">MQTT: home/&lt;id&gt;/set<br>HTTP: POST /devices/&lt;id&gt;/set</div>
+            <div class="flow-step-desc">Translates payload to wire format and transmits over MQTT or HTTP.</div>
+            <div class="flow-step-code">MQTT: .../&lt;id&gt;/set<br>HTTP: POST .../set</div>
           </div>
           <!-- Step 5 -->
           <div class="flow-step step-cmd">
             <div class="flow-step-num">5</div>
             <div class="flow-step-title">Device Execution</div>
-            <div class="flow-step-desc">Device simulator or hardware applies state change immediately.</div>
-            <div class="flow-step-code">{"on": true, "brightness": 70}</div>
+            <div class="flow-step-desc">Simulator daemon or hardware applies state change immediately.</div>
+            <div class="flow-step-code">{"on": true}</div>
           </div>
         </div>
       </div>
@@ -457,10 +464,10 @@
       <div class="panel flow-panel">
         <div class="panel-title" style="margin-bottom: 8px;">
           <span style="background: rgba(16, 185, 129, 0.2); color: #34D399;">🔄</span>
-          Data Flow 2: State Update (e.g. Device Changes & Screen Reflects Live)
+          Data Flow 2: State Update (e.g. Device Changes &amp; Screen Reflects Live)
         </div>
         <div style="font-size: 12px; color: #94A3B8; margin-bottom: 6px;">
-          Sensor reading or simulator state update $\rightarrow$ Protocol Ingestion $\rightarrow$ Reactive UI re-render
+          Simulator state change or sensor reading &rarr; Protocol Ingestion &rarr; Reactive UI re-render
         </div>
 
         <div class="flow-steps">
@@ -468,36 +475,36 @@
           <div class="flow-step step-state">
             <div class="flow-step-num">1</div>
             <div class="flow-step-title">Device Telemetry</div>
-            <div class="flow-step-desc">Simulator updates state or sensor reads temperature.</div>
-            <div class="flow-step-code">node simulator.js toggle ...</div>
+            <div class="flow-step-desc">Simulator updates state or sensor publishes new reading.</div>
+            <div class="flow-step-code">node simulator.js<br>toggle light-01</div>
           </div>
           <!-- Step 2 -->
           <div class="flow-step step-state">
             <div class="flow-step-num">2</div>
             <div class="flow-step-title">Protocol Ingestion</div>
             <div class="flow-step-desc"><b>MQTT</b>: Real-time topic subscription.<br><b>HTTP</b>: 5s interval background polling.</div>
-            <div class="flow-step-code">MQTT: home/&lt;id&gt;/state<br>HTTP: GET /devices/&lt;id&gt;</div>
+            <div class="flow-step-code">MQTT: .../&lt;id&gt;/state<br>HTTP: GET /devices/:id</div>
           </div>
           <!-- Step 3 -->
           <div class="flow-step step-state">
             <div class="flow-step-num">3</div>
             <div class="flow-step-title">Adapter Mapping</div>
-            <div class="flow-step-desc">Adapter parses wire format into unified <b>DeviceState</b> object.</div>
-            <div class="flow-step-code">listener({id, state})</div>
+            <div class="flow-step-desc">Adapter normalizes payload into unified <b>MqttStatePayload</b>.</div>
+            <div class="flow-step-code">subscribe(device,<br>onState, onStatus)</div>
           </div>
           <!-- Step 4 -->
           <div class="flow-step step-state">
             <div class="flow-step-num">4</div>
-            <div class="flow-step-title">Store & MMKV</div>
-            <div class="flow-step-desc">Redux updates entity slice and saves synchronously to MMKV storage.</div>
-            <div class="flow-step-code">dispatch(deviceUpdated)<br>MMKV.set(devices)</div>
+            <div class="flow-step-title">Store &amp; MMKV</div>
+            <div class="flow-step-desc">Redux updates device slice and persists synchronously to MMKV.</div>
+            <div class="flow-step-code">updateDeviceFromMqtt<br>StorageService.setObject</div>
           </div>
           <!-- Step 5 -->
           <div class="flow-step step-state">
             <div class="flow-step-num">5</div>
             <div class="flow-step-title">Reactive UI</div>
-            <div class="flow-step-desc">React native re-renders dashboard and device card with zero delay.</div>
-            <div class="flow-step-code">&lt;DeviceCard state={state}/&gt;</div>
+            <div class="flow-step-desc">React Native re-renders dashboard &amp; detail screen live.</div>
+            <div class="flow-step-code">&lt;DeviceCard<br>  device={device} /&gt;</div>
           </div>
         </div>
       </div>
