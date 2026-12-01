@@ -6,7 +6,8 @@ A modern smart home mobile application built with **React Native CLI (TypeScript
 
 ## 🔗 Deliverables & Quick Links
 
-- 🎥 **Demo Video (3–5 min):** [Watch Demo Video (YouTube / Loom / Google Drive)](https://youtu.be/placeholder-demo-video) *(Replace with your unlisted video URL)*
+- 💻 **GitHub Repository:** [github.com/fadlimardiancode/universal-iot-app](https://github.com/fadlimardiancode/universal-iot-app)
+- 🎥 **Demo Video (~14 min — Full Walkthrough):** [Watch Demo Video on Google Drive](https://drive.google.com/drive/folders/1gjIkMTReK8xP1tQjoqjmi-O5iDwJc1KS)
 - 📊 **Architecture Slide:** [docs/architecture-slide.png](docs/architecture-slide.png) | [docs/architecture-slide.pdf](docs/architecture-slide.pdf)
 - 📁 **Device Simulator:** [simulator/](simulator/)
 - 📱 **Mobile Application:** [iot-application/](iot-application/)
@@ -52,7 +53,7 @@ A modern smart home mobile application built with **React Native CLI (TypeScript
 
 ## 🛠️ Stack Choice & Rationale
 
-**Selected Stack: React Native CLI (v0.88.1) + TypeScript (v5.8.3)**  
+**Selected Stack: React Native CLI (v0.88.1) + TypeScript (v6.0.3)**  
 **Target Platform: iOS (macOS / iOS Simulator)** *(Android fully supported and configured)*
 
 ### Why React Native CLI (TypeScript)?
@@ -75,8 +76,8 @@ A modern smart home mobile application built with **React Native CLI (TypeScript
 - [x] **Must-Have 4 — 2 Protocols:** MQTT and HTTP (REST) unified behind `IProtocolAdapter` abstraction.
 - [x] **Must-Have 5 — Live state:** Real-time updates via MQTT topic subscriptions and HTTP background polling (5-second interval).
 - [x] **Must-Have 6 — Persistence:** All devices and settings persist across app restarts using MMKV.
-- [x] **Must-Have 7 — Error states:** Informative UI banners and badges for unreachable broker, wrong URL, device offline, and timeout.
-- [x] **Must-Have 8 — Tests:** 11 Jest test suites (39 tests) covering device model, protocol adapters, Redux slices, use cases, and UI components.
+- [x] **Must-Have 7 — Error states:** Native alert dialogs, optimistic rollback, and real-time connection badges for unreachable broker, wrong URL, device offline, and timeout.
+- [x] **Must-Have 8 — Tests:** 12 Jest test suites (45 tests) covering device model, protocol adapters, Redux slices, use cases, and UI components.
 - [x] **Must-Have 9 — Edit & delete:** Full edit form and delete confirmation for saved devices.
 - [x] **Nice-to-Haves:** Rooms/grouping, Dark mode with persistent theme, Automation rules scheduler.
 - [x] **Simulator:** Node.js CLI simulator, Mosquitto broker config, and mock REST server under `/simulator`.
@@ -107,7 +108,7 @@ A modern smart home mobile application built with **React Native CLI (TypeScript
    - *Decision:* Used `react-native-mmkv` for storage.
    - *Rationale:* Unlike asynchronous `AsyncStorage` which causes a visible blank or loading state on cold launch, MMKV provides instant synchronous reads during initial Redux state hydration.
 4. **Optimistic UI Updates with Revert on Failure:**
-   - *Decision:* Toggling a switch updates the Redux store immediately. If the protocol adapter fails to publish or reaches a timeout, the state reverts and an error banner is displayed.
+   - *Decision:* Toggling a switch or adjusting brightness updates the Redux store immediately. If the protocol adapter fails to publish or reaches a timeout, the state reverts and a native alert dialog is displayed.
    - *Rationale:* Provides immediate physical responsiveness expected in smart home apps while maintaining eventual consistency with physical device state.
 
 ---
@@ -123,10 +124,10 @@ Presentation Layer (Atomic UI + Redux)
 Domain Layer (Device Entity, IProtocolAdapter, IDeviceRepository) ◄── [CORE]
         ▲
         │ (implements)
-Data Layer (ProtocolAdapterFactory, MqttProtocolAdapter, HttpProtocolAdapter)
+Data Layer (DeviceRepositoryImpl, MqttProtocolAdapter, HttpProtocolAdapter)
         │
         ▼ (connects)
-Infrastructure (Mosquitto Broker, HTTP Server, MMKV Engine)
+Infrastructure (Mosquitto / Aedes Broker, HTTP Server, MMKV Engine)
 ```
 
 - **Domain Layer (`src/domain/`):** Pure TypeScript entities (`Device`, `Room`, `Automation`) and abstract interfaces. No dependencies on React, Redux, or network libraries.
@@ -135,9 +136,9 @@ Infrastructure (Mosquitto Broker, HTTP Server, MMKV Engine)
 
 ### 2. Atomic Design System
 - **Atoms (`src/presentation/components/atoms/`):** `AppText`, `AppButton`, `AppSwitch`, `AppBadge`, `AppIcon`, `AppDivider`, `AppSkeleton`. Purely presentational, completely domain-agnostic.
-- **Molecules (`src/presentation/components/molecules/`):** `DeviceToggleRow`, `TemperatureControl`, `RoomHeader`, `SummaryCard`, `FormField`, `StatusChip`.
-- **Organisms (`src/presentation/components/organisms/`):** `DeviceCard`, `DeviceList`, `RoomCard`, `RoomGrid`, `DashboardSummary`, `AddDeviceForm`, `AddRoomForm`.
-- **Templates (`src/presentation/components/templates/`):** Layouts without direct Redux imports (`DashboardTemplate`, `RoomListTemplate`, `RoomDetailTemplate`, `DeviceDetailTemplate`).
+- **Molecules (`src/presentation/components/molecules/`):** `DeviceToggleRow`, `BrightnessControl`, `TemperatureControl`, `RoomHeader`, `SummaryCard`, `FormField`, `StatusChip`, `AutomationRow`.
+- **Organisms (`src/presentation/components/organisms/`):** `DeviceCard`, `DeviceList`, `RoomCard`, `RoomGrid`, `DashboardSummary`, `AutomationCard`, `AddDeviceForm`, `AddRoomForm`, `AppBottomTabBar`.
+- **Templates (`src/presentation/components/templates/`):** Layouts without direct Redux imports (`DashboardTemplate`, `RoomListTemplate`, `RoomDetailTemplate`, `DeviceDetailTemplate`, `AutomationTemplate`, `SettingsTemplate`).
 - **Screens (`src/presentation/screens/`):** Connects Redux state, actions, and use cases into templates.
 
 ---
@@ -150,13 +151,13 @@ UniversalIoT/
 │   ├── architecture-slide.png # 1920x1080 High-resolution architecture slide
 │   ├── architecture-slide.pdf # PDF format architecture slide
 │   └── architecture-slide.html# Source markup for architecture diagram
-├── iot-application/           # React Native CLI Mobile App (v0.88.1, TypeScript 5.8)
+├── iot-application/           # React Native CLI Mobile App (v0.88.1, TypeScript 6.0)
 │   ├── src/
 │   │   ├── core/              # Theme tokens (Light/Dark), MMKV, AutomationScheduler
 │   │   ├── domain/            # Entities, abstract repository & protocol contracts
 │   │   ├── data/              # MqttProtocolAdapter, HttpProtocolAdapter, Repositories
 │   │   └── presentation/      # Atomic UI components, Screens, Redux store slices
-│   ├── __tests__/             # 11 Jest test suites (39 tests)
+│   ├── __tests__/             # 12 Jest test suites (45 tests)
 │   ├── App.tsx                # App root with Navigation & Lifecycle
 │   └── package.json
 ├── simulator/                 # Standalone IoT Device Simulator (under /simulator)
@@ -167,8 +168,7 @@ UniversalIoT/
 │   ├── docker-compose.yml     # Eclipse Mosquitto broker configuration
 │   └── bruno/                 # Bruno API test collection
 ├── PLAN.md                    # Implementation plan & step-by-step checklist
-├── Take-Home Test Universal IoT Home App.md     # Original Brief
-├── Take-Home Test Universal IoT Home App - ID.md# Indonesian Brief Translation
+├── Take-Home Test Universal IoT Home App.md     # Project Brief
 └── README.md
 ```
 
@@ -196,10 +196,11 @@ UniversalIoT/
 
 ## 🚀 Quick Start Guide
 
-### 1. Device Simulator & Mock Server
+### 1. Clone & Start Device Simulator / Mock Server
 
 ```bash
-cd simulator
+git clone https://github.com/fadlimardiancode/universal-iot-app.git
+cd universal-iot-app/simulator
 npm install
 
 # Step 1: Start MQTT Broker (Choose Option A or Option B)
@@ -212,14 +213,16 @@ npm run broker
 # Step 2: Start Mock HTTP Server (Port 3001)
 npm start
 
-# Step 3: In another terminal, control simulated devices via CLI:
-node simulator.js list                  # List all simulated devices
-node simulator.js toggle light-01       # Toggle light on/off
-node simulator.js brightness light-01 80# Set brightness to 80%
-node simulator.js toggle plug-01        # Toggle smart plug on/off
-node simulator.js sensor sensor-01 28 65# Set sensor temp & humidity
-node simulator.js offline light-01      # Simulate device going offline
-node simulator.js online light-01       # Simulate device coming back online
+# Step 3 (Optional): Start daemon listener for 2-way MQTT -> db.json sync & periodic sensor ticks
+node simulator.js daemon
+
+# Step 4: In another terminal, control simulated devices via CLI:
+node simulator.js list                       # List all simulated devices
+node simulator.js toggle light-01            # Toggle light on/off
+node simulator.js set light-01 brightness 80 # Set brightness to 80%
+node simulator.js temp thermo-01 26.5        # Set thermostat/sensor temperature
+node simulator.js status light-01 offline    # Simulate device going offline
+node simulator.js status light-01 online     # Simulate device coming back online
 ```
 
 ### 2. Mobile Application
@@ -240,7 +243,7 @@ npx react-native run-android
 
 ## 🧪 Testing & Quality Assurance
 
-The project features 100% passing test coverage across domain contracts, protocol adapters, Redux slices, services, and atomic UI components:
+The project includes 45/45 passing tests across 12 Jest suites covering domain contracts, protocol adapters, Redux slices, services, and atomic UI components:
 
 ```bash
 cd iot-application
@@ -248,14 +251,15 @@ cd iot-application
 # Run TypeScript typecheck (0 errors)
 npx tsc --noEmit
 
-# Run all 11 Jest test suites (39 tests)
+# Run all 12 Jest test suites (45 tests)
 npm test
 ```
 
 ### Test Suites Overview:
 - `__tests__/protocolAdapters.test.ts`: Unified protocol adapters (MQTT subscription & HTTP polling) and multi-protocol provisioning.
 - `__tests__/usecases.test.ts`: Domain use cases business logic.
-- `__tests__/deviceSlice.test.ts`: Device Redux slice & MQTT payload reducer updates.
+- `__tests__/deviceSlice.test.ts`: Device Redux slice, optimistic rollback, & MQTT payload reducer updates.
+- `__tests__/connectivitySlice.test.ts`: MQTT & HTTP connectivity reachability state transitions.
 - `__tests__/roomSlice.test.ts`: Room CRUD slice operations.
 - `__tests__/automationSlice.test.ts`: Automation rule slice state.
 - `__tests__/themeSlice.test.ts`: Dark/light mode theme toggling and persistence.
